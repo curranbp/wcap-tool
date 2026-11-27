@@ -1,0 +1,1495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WCAP-17308-NP-A — Off-Nominal Voltage &amp; Frequency Evaluation Tool</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1b2430;--mute:#5b6675;--line:#d9dee5;--acc:#1f5fbf;--acc-ink:#fff;--ok:#1d7a46;--okbg:#e3f4ea;--bad:#b3261e;--badbg:#fbe7e5;--warn:#8a5a00;--warnbg:#fff3d6;--in:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--card:#1b2129;--ink:#e6eaf0;--mute:#9aa6b6;--line:#303946;--acc:#6aa5ff;--acc-ink:#0b1320;--ok:#5fd18d;--okbg:#14301f;--bad:#ff8f87;--badbg:#3a1815;--warn:#f3c969;--warnbg:#33290f;--in:#12161c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{padding:20px 24px 8px;max-width:1150px;margin:0 auto}
+h1{font-size:21px;margin:0 0 4px} h2{font-size:17px;margin:0 0 10px}
+h3{font-size:13px;margin:16px 0 6px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.sub{color:var(--mute);margin:0}
+.banner{margin:12px 0 0;padding:10px 14px;border:1px solid var(--line);border-left:4px solid var(--warn);background:var(--warnbg);border-radius:6px;font-size:13px}
+nav{max-width:1150px;margin:12px auto 0;padding:0 24px;display:flex;gap:6px;flex-wrap:wrap}
+nav button{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 13px;border-radius:8px 8px 0 0;cursor:pointer;font:inherit;font-size:14px}
+nav button[aria-selected=true]{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+main{max-width:1150px;margin:0 auto;padding:0 24px 40px}
+section.tab{display:none;background:var(--card);border:1px solid var(--line);border-radius:0 8px 8px 8px;padding:18px 20px}
+section.tab.on{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px 14px}
+label>span{display:block}
+.grid>label{justify-content:space-between}
+#p_tbl th:nth-child(-n+5){text-align:left}
+label{display:flex;flex-direction:column;font-size:12.5px;color:var(--mute);gap:3px}
+input,select{background:var(--in);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:inherit;width:100%}
+input:focus,select:focus{outline:2px solid var(--acc)}
+input[readonly]{opacity:.75}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:right;white-space:nowrap}
+th{color:var(--mute);font-weight:600;font-size:12px}
+th:first-child,td:first-child{text-align:left}
+td input,td select{padding:4px 6px;min-width:70px}
+#p_tbl td input{min-width:56px;width:72px}
+#p_tbl td:nth-child(-n+5){text-align:left}
+#p_tbl th{white-space:normal;vertical-align:bottom;line-height:1.25}
+#p_tbl th,#p_tbl td{padding-left:5px;padding-right:5px}
+.tw{overflow-x:auto}
+.res{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:12px}
+.kpi{border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.kpi .k{font-size:12px;color:var(--mute)} .kpi .v{font-size:19px;font-weight:650;font-variant-numeric:tabular-nums} .kpi .n{font-size:11.5px;color:var(--mute)}
+.pill{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;font-weight:600}
+#p_sum th:nth-child(2),#p_sum td:nth-child(2){text-align:left}
+#u_terms td:nth-child(2){white-space:normal;text-align:left;min-width:220px;font-size:12.5px}
+#u_terms td:nth-child(1){text-align:left;font-weight:600}
+#u_terms input{width:100%;min-width:92px}
+#u_terms select{width:100%;min-width:150px}
+#u_terms tr.grp td{background:var(--bg);color:var(--mute);font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;font-weight:600}
+#pt_tbl th{text-align:left}
+#pt_tbl td:nth-child(1){width:170px}#pt_tbl td:nth-child(2),#pt_tbl td:nth-child(3){width:150px}#pt_tbl td:nth-child(5){width:48px}
+#pt_eval th{white-space:normal;vertical-align:bottom;line-height:1.25}
+.sumsel{width:auto;min-width:120px;padding:3px 6px;font-size:13px}
+.ppc{display:flex;flex-direction:row;align-items:center;gap:6px;font-size:13px}
+.ppc input{width:auto;flex:none;margin:0}
+.ppbox{border:1px solid var(--line);border-radius:8px;background:var(--card);padding:6px;overflow-x:auto}
+.ppbox svg{display:block;width:100%;min-width:560px;height:auto}
+.ppbox text{fill:var(--ink);font:12px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.ppbox .gl{stroke:var(--line);stroke-width:1}.ppbox .ax{stroke:var(--mute);stroke-width:1.2}
+.pp-sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:5px}
+.pill.ok{background:var(--okbg);color:var(--ok)} .pill.bad{background:var(--badbg);color:var(--bad)} .pill.na{background:var(--line);color:var(--mute)}
+.eq{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin:8px 0;overflow-x:auto;white-space:pre}
+.note{font-size:12.5px;color:var(--mute);margin:6px 0}
+.tag{font-size:11px;border:1px solid var(--line);border-radius:4px;padding:0 5px;margin-left:6px;color:var(--mute);vertical-align:middle;white-space:nowrap}
+button.act{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:5px 11px;border-radius:6px;cursor:pointer;font:inherit;font-size:13px}
+button.act:hover{border-color:var(--acc)}
+.mgr{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin:10px 0 14px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.mgr label{min-width:190px;flex:1 1 190px}
+.mgr button:disabled{opacity:.45;cursor:default}
+tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
+.sumtbl tbody tr{cursor:pointer}
+.sumtbl td:first-child{font-weight:600}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+#eqtbl td{white-space:normal;text-align:left;vertical-align:top} #eqtbl td.f{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;white-space:pre-wrap}
+@media print{nav,.row button,.banner,.mgr{display:none}section.tab{display:block!important;break-inside:avoid;margin-bottom:12px}body{background:#fff;color:#000}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Off-Nominal Voltage &amp; Frequency Evaluation Tool <span style="font-size:13px;font-weight:400;color:var(--mute)">Rev 06</span></h1>
+  <p class="sub">Implements WCAP-17308-NP-A, Rev. 0 (accepted version, July 2017): equations 1–36 of the Rev. 0 report as modified by the conditions in the NRC final safety evaluation (ML17074A112)</p>
+  <div class="banner"><b>Source and limits.</b> Equations 1–36 were transcribed from the Rev. 0 report pages (ML12128A090) and checked against its worked examples. The -A version’s own text was <u>not</u> available to the author: the -A conventions applied here (SE §3.2–3.4, 3.6–3.7, 4.0, 5.0) are those in the NRC safety evaluation that the -A report incorporates. Where a -A page may differ from Rev. 0 (e.g. an erratum to Eq 5), check it. Tags: <span class="tag">SE</span> = NRC condition; <span class="tag">not in WCAP</span> = other source. This is a calculation aid, not a QA-controlled program.</div>
+  <div class="row" id="filebar" style="align-items:center">
+    <label style="flex-direction:row;align-items:center;gap:6px"><span>Case name</span><input id="casename" type="text" placeholder="e.g. Plant X, DG A" style="width:220px"></label>
+    <button class="act" id="f_save">Save case (.json)</button>
+    <button class="act" id="f_load">Load case…</button>
+    <input type="file" id="case_file" accept=".json,application/json" hidden>
+    <button class="act" id="f_reset">Reset all</button>
+    <span class="note" id="savestat"></span>
+  </div>
+  <div class="row" id="impbar" style="align-items:center">
+    <button class="act" id="i_btn" title="Pick one or more CSV files: motors and/or pumps (the type is detected from the column headers)">Import motors / pumps (CSV)…</button>
+    <input type="file" id="imp_file" accept=".csv,.txt,text/csv,text/plain" multiple hidden>
+    <label style="flex-direction:row;align-items:center;gap:6px"><span>Import mode</span><select id="imp_mode" style="width:auto"><option value="merge">Add / update by name</option><option value="replace">Replace existing list</option></select></label>
+    <button class="act" id="i_tm">Download motor template</button>
+    <button class="act" id="i_tp">Download pump template</button>
+  </div>
+  <div id="imp_log" class="note"></div>
+</header>
+
+<nav id="tabs" role="tablist">
+  <button role="tab" data-t="t1" aria-selected="true">1 · Uncertainty &amp; Speed (Eq 2,3,5,8–13)</button>
+  <button role="tab" data-t="t2" aria-selected="false">2 · Pump Head &amp; IST (Eq 1,4,6,7)</button>
+  <button role="tab" data-t="t9" aria-selected="false">2b · Pump Performance Plot</button>
+  <button role="tab" data-t="t3" aria-selected="false">3 · DG Loading (§3)</button>
+  <button role="tab" data-t="t4" aria-selected="false">4 · MOVs (Eq 14–33)</button>
+  <button role="tab" data-t="t5" aria-selected="false">5 · Fans (Eq 34–36)</button>
+  <button role="tab" data-t="t6" aria-selected="false">6 · SR Bands &amp; NRC Conditions</button>
+  <button role="tab" data-t="t7" aria-selected="false">7 · All Equations</button>
+  <button role="tab" data-t="t8" aria-selected="false">8 · Instrument Uncertainty (ISA-67.04)</button>
+</nav>
+
+<main>
+<!-- ============ TAB 1 ============ -->
+<section class="tab on" id="t1">
+  <h2>DG frequency/voltage uncertainty and pump/motor speed uncertainty (WCAP §2.2.3–2.2.6)</h2>
+  <div class="eq">Eq 2:  U_f = √(U_Gov² + U_Gov-Setting²)      (SE §3.2.3: include the frequency-meter instrument-loop uncertainty as a further SRSS term)
+Eq 3:  U_V = √(U_Reg² + U_Reg-Setting²)
+Eq 5:  U_S = [ ( V_Nom·(f_Nom+U_f) / ((V_Nom+U_V)·f_Nom) )² − 1 ]·(S_Synch − S_Nom) + [ (f_Nom+U_f)/f_Nom − 1 ]·S_Nom</div>
+  <h3>Inputs (defaults = report worked example §2.4)</h3>
+  <div class="grid">
+    <label><span>V<sub>Nom</sub> nominal voltage (V)</span><input id="vn" type="number" value="4160" step="any"></label>
+    <label><span>f<sub>Nom</sub> nominal frequency (Hz)</span><input id="fn" type="number" value="60" step="any"></label>
+    <label><span>U<sub>Gov</sub> governor frequency control (Hz)</span><input id="ufc" type="number" value="0.25" step="any"></label>
+    <label><span>U<sub>Gov-Setting</sub> governor setting (Hz)</span><input id="ufs" type="number" value="0.25" step="any"></label>
+    <label>Frequency meter loop uncertainty (Hz) <span class="tag">SE §3.2.3</span><input id="ufm" type="number" value="0" step="any"></label>
+    <label><span>U<sub>Reg</sub> regulator voltage control (V)</span><input id="uvc" type="number" value="100" step="any"></label>
+    <label><span>U<sub>Reg-Setting</sub> regulator setting (V)</span><input id="uvs" type="number" value="100" step="any"></label>
+    <label><span>Speed uncertainty convention</span><select id="e5mode"><option value="se">SE/-A: separate under- and over-case via Eq 12 (min curve / max curve)</option><option value="ex">Rev. 0 worked example: |voltage term| + frequency term (Eq 5)</option><option value="lit">Literal signed evaluation of printed Eq 5</option></select></label>
+  </div>
+  <h3>Motors / pump drivers (S<sub>Synch</sub> and S<sub>Nom</sub> per machine)</h3>
+  <p class="note">Add every motor you need to evaluate. Pumps, fans and DG-loading rows pick one of these machines; the DG uncertainties above are common to all. Defaults = report worked example (3600 / 3530 rpm).</p>
+  <div class="row" style="align-items:center"><button class="act" id="mo_add">+ Add motor</button><button class="act" id="mo_csv">Export motor results (CSV)</button><span class="note" id="mo_msg"></span></div>
+  <p class="note">Paste rows copied from a spreadsheet straight into the table (columns Tag, S<sub>Synch</sub>, S<sub>Nom</sub>, optional Poles; rows are added as needed). If Poles is entered, S<sub>Synch</sub> = 120·f<sub>Nom</sub>/P is calculated and locked. To load a whole list from a file use <b>Import motors / pumps (CSV)</b> at the top.</p>
+  <details class="note"><summary style="cursor:pointer"><b>Import file format</b> (recommended: CSV, one file for motors and one for pumps)</summary>
+    <p><b>Why CSV:</b> every spreadsheet and plant database exports it (Excel: File → Save As → CSV UTF-8), it is plain text, and one row per motor or per pump curve point is easy to build, check and keep under revision control. You can select the motor file and the pump file together; the type of each file is detected from its column headers. Headers are case-insensitive; units in the header are optional. Comma, semicolon or tab separators are accepted (with a semicolon, a decimal comma is accepted). Lines starting with # are ignored. Use the template buttons at the top for a ready-made example.</p>
+    <p><b>Motors file</b> (one row per motor): <code>tag, s_synch_rpm, s_nom_rpm, poles</code>. Tag and s_nom_rpm are required. Give s_synch_rpm, poles or both; if only poles is given, S<sub>Synch</sub> = 120·f<sub>Nom</sub>/P at the nominal frequency entered in this tool.</p>
+    <p><b>Pumps file</b> (one row per curve point; repeat the pump name on every row of that pump): <code>pump, motor, uq_pct, uq_min_gpm, u_head_ft, q_gpm, h_min_ft, dhdq_min_ft_gpm, h_max_ft, dhdq_max_ft_gpm</code>, and optionally the Eq 1 inputs <code>rho, g, pd_psig, ps_psig, vd_ft_s, vs_ft_s, zd_ft, zs_ft</code>. The pump-level columns (motor, uq_pct, uq_min, u_head, Eq 1 inputs) are taken from the first row that has a value. <code>motor</code> is the tag of a motor in the list (it must exist, or be in the motors file imported with it). q and h_min are required; dhdq and the maximum-curve columns may be blank. Units: flow in gpm, head in ft, slope in ft/gpm (no conversion is done; the unit suffixes in the headers are optional).</p>
+    <p><b>Import mode:</b> “Add / update by name” updates a motor or pump with the same name and adds the others; “Replace existing list” replaces the whole motor list or pump list (pumps, fans and loads that used a replaced motor are re-pointed by tag; unmatched ones go to the first motor and are listed in the import log).</p>
+  </details>
+  <div class="tw"><table id="mo_tbl"><thead><tr><th>Tag</th><th>S<sub>Synch</sub> (rpm)</th><th>S<sub>Nom</sub> (rpm)</th><th>Poles (optional)</th><th>U<sub>S</sub> min curve (rpm)</th><th>U<sub>S</sub> max curve (rpm)</th><th>% S<sub>Nom</sub> (min)</th><th>% S<sub>Nom</sub> (max)</th><th></th></tr></thead><tbody></tbody></table></div>
+  <h3>Detail for one motor</h3>
+  <div class="grid"><label><span>Reference motor (detail below and Eq 8–13)</span><select id="mref" class="motsel"></select></label></div>
+  <div class="res" id="r1"></div>
+  <p class="note"><b>Convention note.</b> The SE (§3.4) accepts the Rev. 0 worked example for under-frequency/under-voltage only and requires “similar calculations for overfrequency and overvoltage” for the maximum curve. The default therefore evaluates Eq 12 at (f−U<sub>f</sub>, V−U<sub>V</sub>) for the minimum curve and (f+U<sub>f</sub>, V+U<sub>V</sub>) for the maximum curve. That use of Eq 12 is this tool’s implementation of the SE requirement, not a printed WCAP equation. For the worked-example inputs the over-case gives 24.554 rpm, which is exactly the report’s stated U<sub>S</sub> = 24.55 rpm, so the printed Eq 5 (with +U<sub>f</sub> and +U<sub>V</sub>) is in effect the over-case magnitude even though §2.4 describes the example as under-frequency/under-voltage; the under-case gives 24.93 rpm. Evaluated literally the printed equation gives 17.05 rpm for the worked-example inputs, but the report states U<sub>S</sub> = 24.55 rpm and uses 24.55 in Table 2-2. 24.55 is reproduced by adding the magnitude of the voltage term to the frequency term, which equals the Eq 12 over-case. The Rev. 0 worked-example convention is selectable in the dropdown; confirm against the -A page for Eq 5.</p>
+
+  <h3>Motor speed algorithm (§2.5) — Eq 8–13</h3>
+  <div class="eq">Eq 12:  ΔS = [ ( V₁·f₂ / (V₂·f₁) )² − 1 ]·(S_Synch − S₁) + S₁·(1 − f₂/f₁)        resulting speed = S₁ − ΔS
+Eq 8:   T₂ = T₁·(V₂/V₁)²        Eq 9:  T₂ = T₁·(f₁/f₂)²        Eq 13:  S_Synch = 120·f / P
+Eq 10:  ΔS = (T₁/T₂₋₁ − 1)·(S_Synch − S₁)        Eq 11:  ΔS = S₁·(1 − S_Synch2/S_Synch1)</div>
+  <div class="grid">
+    <label><span>V₂ postulated voltage (V)</span><input id="v2" type="number" value="4018.6" step="any"></label>
+    <label><span>f₂ postulated frequency (Hz)</span><input id="f2" type="number" value="59.65" step="any"></label>
+    <label><span>Poles P (for Eq 13)</span><input id="pol" type="number" value="2" step="any"></label>
+    <label><span>T₁ torque (ft·lb) for Eq 8/9</span><input id="tq1" type="number" value="100" step="any"></label>
+    <label><span>T₁ for Eq 10 / T₂₋₁ torque at cond. 2 and speed S₁</span><input id="t21" type="number" value="102" step="any"></label>
+  </div>
+  <p class="note">V₁, f₁ are the nominal DG inputs above; S₁ and S<sub>Synch</sub> come from the reference motor selected above. Defaults for V₂/f₂ are an under-voltage / under-frequency point.</p>
+  <div class="res" id="r1b"></div>
+  <h3>All motors — Eq 8–13 at the postulated V₂, f₂ (inputs above)</h3>
+  <div class="tw"><table id="mo_eq"><thead><tr><th>Tag</th><th>S<sub>Synch</sub> (rpm)</th><th>Poles implied (120f/S<sub>Synch</sub>)</th><th>Eq 12: ΔS (rpm)</th><th>Eq 12: speed S₁−ΔS (rpm)</th><th>% vs S<sub>Nom</sub></th><th>Eq 10: ΔS (rpm)</th><th>Eq 11: ΔS (rpm)</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<!-- ============ TAB 2 ============ -->
+<section class="tab" id="t2">
+  <h2>Pump developed head uncertainty and adjusted IST curves (WCAP §2.2–2.4)</h2>
+  <div class="mgr"><label><span>Pump</span><select id="p_sel"></select></label><label><span>Pump name / tag</span><input id="p_name" type="text"></label><button class="act" id="p_new">+ New pump</button><button class="act" id="p_dup">Duplicate</button><button class="act" id="p_rm">Delete</button><button class="act" id="p_csv">Export pump results (CSV)</button></div>
+  <h3>All pumps — summary (click a row to edit it)</h3>
+  <div class="tw" id="p_sum"></div>
+  <div class="eq">Eq 4:  U_ΔH-Q = |d(ΔH)/dQ| · U_Q
+Eq 6:  U_ΔH-S = ΔH·[ ((S_Nom+U_S)/S_Nom)² − 1 ] + |d(ΔH)/dQ|·(U_S/S_Nom)·Q
+Eq 7:  U_ΔH,Total = √( U_ΔH² + U_ΔH-Q² + U_ΔH-S² )
+§2.3:  minimum IST curve + U_ΔH,Total at each point;  maximum IST curve − U_ΔH,Total at each point (U_S &gt; 0)
+SE §3.3–3.4: the maximum curve needs the over-frequency / over-voltage calculation (U_S for max curve, tab 1)</div>
+  <div class="grid">
+    <label><span>Driving motor (tab 1)</span><select id="p_mot" class="motsel"></select></label>
+    <label><span>U<sub>S</sub> min curve (rpm) — tab 1</span><input id="p_us" type="number" step="any" readonly></label>
+    <label><span>U<sub>S</sub> max curve (rpm) — tab 1</span><input id="p_usx" type="number" step="any" readonly></label>
+    <label><span>S<sub>Nom</sub> (rpm) — from tab 1</span><input id="p_sn" type="number" step="any" readonly></label>
+    <label><span>U<sub>Q</sub>: percent of flow (%)</span><input id="p_uqp" type="number" value="2" step="any"></label>
+    <label><span>U<sub>Q</sub>: minimum (gpm)</span><input id="p_uqm" type="number" value="10" step="any"></label>
+    <label><span>U<sub>ΔH</sub> head measurement uncertainty (ft)</span><input id="p_uh" type="number" value="34.65" step="any"></label>
+  </div>
+  <p class="note">U<sub>Q</sub> = larger of the two flow terms (report Table 2-2 assumption). Leave a dH/dQ cell blank to use finite differences from the curve. Leave the maximum-curve columns blank if not needed. Units used throughout the pump tab: flow Q in gpm, head ΔH and all head uncertainties in ft, slope dΔH/dQ in ft/gpm, speed in rpm. Enter curve data in these units (the tool does no unit conversion).</p>
+  <div class="row"><button class="act" id="p_ex">Load report worked example (Table 2-2)</button><button class="act" id="p_add">+ Add point</button><button class="act" id="p_del">− Remove last</button></div>
+  <div class="tw"><table id="p_tbl">
+    <thead><tr><th>Q (gpm)</th><th>ΔH min (ft)</th><th>dΔH/dQ min (ft/gpm)</th><th>ΔH max (ft)</th><th>dΔH/dQ max (ft/gpm)</th><th>U<sub>Q</sub> (gpm)</th><th>U<sub>ΔH-Q</sub> (ft)</th><th>U<sub>ΔH-S</sub> (ft)</th><th>U<sub>ΔH,Total</sub> (ft)</th><th>Adj. min (ft)</th><th>U<sub>Total</sub> max (ft)</th><th>Adj. max (ft)</th><th>Band</th></tr></thead>
+    <tbody></tbody></table></div>
+  <h3>Pump developed head from measurements — Eq 1</h3>
+  <div class="eq">Eq 1:  ΔH = (144/ρ)·(P_D − P_S) + (V_D² − V_S²)/(2g) + (Z_D − Z_S)</div>
+  <div class="grid">
+    <label><span>ρ (lb/ft³)</span><input id="h_rho" type="number" value="62.3" step="any"></label>
+    <label><span>g (ft/s²)</span><input id="h_g" type="number" value="32.174" step="any"></label>
+    <label><span>P<sub>D</sub> (psig)</span><input id="h_pd" type="number" value="1500" step="any"></label>
+    <label><span>P<sub>S</sub> (psig)</span><input id="h_ps" type="number" value="20" step="any"></label>
+    <label><span>V<sub>D</sub> (ft/s)</span><input id="h_vd" type="number" value="15" step="any"></label>
+    <label><span>V<sub>S</sub> (ft/s)</span><input id="h_vs" type="number" value="8" step="any"></label>
+    <label><span>Z<sub>D</sub> (ft)</span><input id="h_zd" type="number" value="2" step="any"></label>
+    <label><span>Z<sub>S</sub> (ft)</span><input id="h_zs" type="number" value="0" step="any"></label>
+  </div>
+  <div class="res" id="r2"></div>
+</section>
+
+<!-- ============ TAB 2b (id t9) ============ -->
+<section class="tab" id="t9">
+  <h2>Pump performance plot and test data</h2>
+  <p class="note">Plots developed head ΔH (ft) against flow Q (gpm) for one or more pumps: the as-tested minimum and maximum curves and the adjusted curves from tab 2 (dashed = as-tested; solid with circle markers = adjusted minimum; solid with square markers = adjusted maximum; shaded = acceptable band) together with the pump test performance points entered below (diamonds). The test points of every pump are saved in the case file.</p>
+  <div class="row" id="pp_pumps" style="gap:14px;align-items:center"></div>
+  <div class="row" id="pp_opts" style="gap:14px;align-items:center">
+    <label class="ppc"><input type="checkbox" data-o="tmin" checked> As-tested minimum curve</label>
+    <label class="ppc"><input type="checkbox" data-o="tmax" checked> As-tested maximum curve</label>
+    <label class="ppc"><input type="checkbox" data-o="amin" checked> Adjusted minimum curve</label>
+    <label class="ppc"><input type="checkbox" data-o="amax" checked> Adjusted maximum curve</label>
+    <label class="ppc"><input type="checkbox" data-o="band" checked> Shade band</label>
+    <label class="ppc"><input type="checkbox" data-o="tests" checked> Test points</label>
+    <label class="ppc"><input type="checkbox" data-o="fade" checked> Older tests lighter</label>
+    <label class="ppc"><input type="checkbox" data-o="tlab"> Date labels</label>
+  </div>
+  <div class="row" style="gap:14px;align-items:flex-end">
+    <label style="width:170px"><span>Test points from (date)</span><input id="pt_from" type="date"></label>
+    <label style="width:170px"><span>Test points to (date)</span><input id="pt_to" type="date"></label>
+    <button class="act" id="pp_svg" type="button">Save plot (SVG)</button>
+  </div>
+  <div id="pp_plot" class="ppbox"></div>
+  <div id="pp_leg" class="note"></div>
+
+  <h3>Pump test performance data</h3>
+  <div class="mgr"><label><span>Enter test data for pump</span><select id="pt_sel"></select></label><button class="act" id="pt_add" type="button">+ Add test point</button><button class="act" id="pt_sort" type="button">Sort by date</button><button class="act" id="pt_clr" type="button">Clear this pump’s points</button><button class="act" id="pt_csv" type="button">Export test data and evaluation (CSV)</button><button class="act" id="pt_tpl" type="button">Download test-data template</button></div>
+  <p class="note">One row per test point: date, flow (gpm), head (ft), and an optional note (test number, procedure). Rows can be pasted from a spreadsheet (columns Date, Flow, Head, Note; dates as yyyy-mm-dd, m/d/yyyy or 14-Mar-2025). A CSV with the columns <code>pump, date, q_gpm, h_ft, note</code> can be loaded with <b>Import motors / pumps (CSV)</b> at the top (the pump must already be in the list; “Add / update” appends the points, “Replace” replaces that pump’s points).</p>
+  <div class="tw"><table id="pt_tbl"><thead><tr><th style="text-align:left">Date</th><th>Flow Q (gpm)</th><th>Head ΔH (ft)</th><th style="text-align:left">Note</th><th></th></tr></thead><tbody></tbody></table></div>
+  <h3>Test points against the curves (pumps ticked above, dates in the range above)</h3>
+  <div class="tw"><table id="pt_eval"><thead><tr><th style="text-align:left">Pump</th><th style="text-align:left">Date</th><th>Q (gpm)</th><th>Test ΔH (ft)</th><th>Min curve at Q (ft)</th><th>Adj. min at Q (ft)</th><th>Margin to adj. min (ft)</th><th>Margin (% of head)</th><th>Adj. max at Q (ft)</th><th>Result</th></tr></thead><tbody></tbody></table></div>
+  <div id="pt_trend" class="note"></div>
+  <p class="note">The curve heads at the test flow are found by linear interpolation between the curve points entered on tab 2 (no extrapolation outside the entered flow range). “Margin” = test head − adjusted minimum curve head; a negative margin means the test point lies below the adjusted minimum curve. The trend is a straight-line fit of the margin against the test date for pumps with at least three dated points; it is indicative only and not a substitute for the pump’s inservice testing program evaluation.</p>
+</section>
+
+<!-- ============ TAB 3 ============ -->
+<section class="tab" id="t3">
+  <h2>Impact on DG loading (WCAP §3.1)</h2>
+  <div class="eq">§3.1.1 (unnumbered):  inductive load increase = (f_max / f_Nom)³ × load          [example: (60.3/60)³ = 1.015; 2000 kW → 2030 kW]
+§3.1.2:  voltage variation causes no net change in power required by the loads from the DG.</div>
+  <div class="grid">
+    <label><span>f<sub>Nom</sub> (Hz) — from tab 1</span><input id="l_fn" type="number" step="any" readonly></label>
+    <label><span>Maximum DG frequency f<sub>max</sub> (Hz) — blank = f<sub>Nom</sub>+U<sub>f</sub></span><input id="l_fmax" type="number" step="any" placeholder="auto"></label>
+    <label><span>DG continuous rating (kW)</span><input id="l_dg" type="number" value="2400" step="any"></label>
+    <label><span>Min. terminal voltage, static loads (% nominal)</span><input id="l_v" type="number" value="90" step="any"></label>
+  </div>
+  <div class="row"><button class="act" id="l_add">+ Add load</button><button class="act" id="l_del">− Remove last</button><button class="act" id="l_ex">Load report example (2000 kW inductive, 60.3 Hz)</button></div>
+  <div class="tw"><table id="l_tbl">
+    <thead><tr><th>Load / tag</th><th>Type</th><th>Motor (licensee form only)</th><th>Nominal kW</th><th>Evaluated kW</th><th>Δ kW</th><th>Δ %</th></tr></thead>
+    <tbody></tbody>
+    <tfoot><tr><th>Total</th><th></th><th></th><th id="l_tn"></th><th id="l_te"></th><th id="l_td"></th><th id="l_tp"></th></tr></tfoot></table></div>
+  <div class="res" id="r3"></div>
+  <p class="note">Types: <b>Inductive</b> uses the report’s method. <b>Constant power</b> reflects §3.1.2. <span class="tag">not in WCAP</span> <b>Inductive, licensee form</b> P·(1 + 3·U<sub>S</sub>/S<sub>Nom</sub>), using the max-curve U<sub>S</sub> of the motor selected in that row, is how some plants’ submittals applied Eq 5; <b>Static V²</b> is an NRC SE heater example. §3.2: any change in DG loading also requires evaluating fuel-oil consumption against storage requirements.</p>
+  <p class="note"><span class="tag">SE §3.6–3.8</span> (1) Corrected inductive loading must be reflected in the DG loading calculation and TS. (2) The “no net change with voltage” rationale (§3.1.2) is acceptable only in VA terms; real and reactive components must be considered for loading. (3) For pumps with service factor &gt; 1.0 or run-out capability, the worst-case loading condition must be used as the nominal load. (4) Fuel-oil consumption needs a commensurate evaluation. (5) Non-rotating loads (pressurizer/ventilation heaters, battery chargers, igniters, UPS) are outside the WCAP’s scope and must be evaluated independently across the DG band (SE §4.0).</p>
+</section>
+
+<!-- ============ TAB 4 ============ -->
+<section class="tab" id="t4">
+  <h2>Motor-operated valves (WCAP Section 4)</h2>
+  <div class="mgr"><label><span>MOV</span><select id="m_sel"></select></label><label><span>MOV name / tag</span><input id="m_name" type="text"></label><button class="act" id="m_new">+ New MOV</button><button class="act" id="m_dup">Duplicate</button><button class="act" id="m_rm">Delete</button></div>
+  <h3>All MOVs — summary (click a row to edit it)</h3>
+  <div class="tw" id="m_sum"></div>
+  <div class="grid">
+    <label><span>U<sub>f</sub> (Hz) — from tab 1</span><input id="m_uf" type="number" step="any" readonly></label>
+    <label><span>f<sub>Nom</sub> (Hz) — from tab 1</span><input id="m_fn" type="number" step="any" readonly></label>
+  </div>
+  <h3>§4.1 Motor speed change and stroke time (unnumbered)</h3>
+  <div class="eq">ΔS_motor = (U_f / f_Nom) · S_rated        Δt = (ΔS_motor / S_rated) · t_stroke        [example: 0.35 Hz, 3440 rpm → 20 rpm; 10 s → 0.058 s ≈ 0.6 %]</div>
+  <div class="grid">
+    <label><span>MOV motor design speed (rpm)</span><input id="m_s" type="number" value="3440" step="any"></label>
+    <label><span>Stroke time (s)</span><input id="m_t" type="number" value="10" step="any"></label>
+    <label><span>Stroke-time limit (s)</span><input id="m_tl" type="number" value="10.5" step="any"></label>
+  </div>
+  <h3>§4.2 Inertia — Eq 14–25</h3>
+  <div class="eq">Eq 20:  ΔE/E = 2Δf/f + (Δf/f)²        Eq 21 (Δf/f &lt; 10 %):  ΔE/E = 2Δf/f
+Eq 24/25:  ΔF_e/F_e = ΔE/E = 2Δf/f        ΔF_e = (2Δf/f)·F_e      [example: 0.5 Hz, 4000 lb → 66.7 lb]</div>
+  <div class="grid">
+    <label><span>Frequency change Δf (Hz) — blank = U<sub>f</sub></span><input id="m_df" type="number" step="any" placeholder="auto"></label>
+    <label><span>Static-test inertia effect F<sub>e</sub> (lb)</span><input id="m_fe" type="number" value="4000" step="any"></label>
+    <label><span>Peak load at nominal (lb)</span><input id="m_pk" type="number" value="38000" step="any"></label>
+    <label><span>Maximum allowable load (lb)</span><input id="m_al" type="number" value="42000" step="any"></label>
+  </div>
+  <h3>§4.3 Voltage — Eq 8 (torque ∝ V²)</h3>
+  <div class="grid">
+    <label><span>Rated voltage (V)</span><input id="m_vr" type="number" value="480" step="any"></label>
+    <label><span>Minimum MOV terminal voltage (V)</span><input id="m_vt" type="number" value="384" step="any"></label>
+    <label><span>Required torque, % of rated</span><input id="m_rq" type="number" value="60" step="any"></label>
+  </div>
+  <h3>§4.4 Pump DP margin — Eq 26–33</h3>
+  <div class="eq">Eq 26/27:  M = AO / (RT·(1+U))        Eq 28:  M₀ = AO₀ / (RT₀·(1+U))        Eq 29:  M₁ = AO₁ / (RT₁·(1+U))
+Eq 30:  RT₁ = RT₀·(1 + 0.012)        Eq 31:  M₁/M₀ = 0.988        Eq 33:  M₀ ≥ 1.012     (head rise from speed: (1.0058)² − 1 = 1.2 %)</div>
+  <div class="grid">
+    <label><span>Actuator output thrust AO<sub>0</sub></span><input id="m_ao" type="number" value="52000" step="any"></label>
+    <label><span>Required thrust RT<sub>0</sub></span><input id="m_rt" type="number" value="40000" step="any"></label>
+    <label><span>Uncertainties U (fraction, e.g. 0.15)</span><input id="m_u" type="number" value="0.15" step="any"></label>
+  </div>
+  <div class="res" id="r4"></div>
+</section>
+
+<!-- ============ TAB 5 ============ -->
+<section class="tab" id="t5">
+  <h2>Fan / blower affinity laws (WCAP §5.1, Eq 34–36)</h2>
+  <div class="mgr"><label><span>Fan</span><select id="fa_sel"></select></label><label><span>Fan name / tag</span><input id="fa_name" type="text"></label><button class="act" id="fa_new">+ New fan</button><button class="act" id="fa_dup">Duplicate</button><button class="act" id="fa_rm">Delete</button></div>
+  <h3>All fans — summary (click a row to edit it)</h3>
+  <div class="tw" id="fa_sum"></div>
+  <div class="eq">Eq 34:  CFM₂ = CFM₁·(N₂/N₁)¹·(D₂/D₁)³·(ρ₂/ρ₁)⁰
+Eq 35:  SP₂  = SP₁ ·(N₂/N₁)²·(D₂/D₁)²·(ρ₂/ρ₁)¹
+Eq 36:  HP₂  = HP₁ ·(N₂/N₁)³·(D₂/D₁)⁵·(ρ₂/ρ₁)¹</div>
+  <div class="grid">
+    <label><span>Fan speed N₁ (rpm)</span><input id="fa_n" type="number" value="1180" step="any"></label>
+    <label><span>Driving motor (tab 1)</span><select id="fa_mot" class="motsel"></select></label>
+    <label><span>U<sub>S</sub> over-case (rpm) — from motor</span><input id="fa_us" type="number" step="any" readonly></label>
+    <label><span>U<sub>S</sub> under-case (rpm) — from motor</span><input id="fa_usl" type="number" step="any" readonly></label>
+    <label><span>D₂/D₁</span><input id="fa_d" type="number" value="1" step="any"></label>
+    <label><span>ρ₂/ρ₁</span><input id="fa_r" type="number" value="1" step="any"></label>
+    <label><span>CFM₁</span><input id="fa_q" type="number" value="10000" step="any"></label>
+    <label><span>SP₁ (in. wg)</span><input id="fa_sp" type="number" value="5" step="any"></label>
+    <label><span>HP₁</span><input id="fa_hp" type="number" value="20" step="any"></label>
+  </div>
+  <p class="note">Cases evaluated at N₂ = N₁ − U<sub>S</sub> (under) and N₂ = N₁ + U<sub>S</sub> (over); applying the speed uncertainty to fans this way is the tool’s choice. <span class="tag">SE §4.0</span> ventilation/charcoal-filter fans must be evaluated across the full allowable DG voltage and frequency band, since charcoal efficiency depends on gas flow rate. §5.2: for ESF ventilation (VFTP, NUREG-1430/1431/1432 SR 5.5.11) the fan is within its expected range if airflow stays within ±10 % of specified; the report also concludes fans are not degraded unless motor speed changes by more than 10 %.</p>
+  <div class="res" id="r5"></div>
+</section>
+
+<!-- ============ TAB 6 ============ -->
+<section class="tab" id="t6">
+  <h2>Surveillance-requirement bands, transient criteria and NRC conditions</h2>
+  <p class="note">The WCAP’s Appendix A shows example NUREG-1431 SR markups with bracketed bands (e.g. 3740–4580 V, 58.8–61.2 Hz for SR 3.8.1.2). <b>SE condition:</b> the ±2 % frequency and ±10 % voltage figures are transient-recovery limits and “should not have been incorporated into the TS as steady-state operating criteria”; the TS must carry plant-specific steady-state bands, and the generic bracketed values must be replaced. The SE did not approve deleting the SR 3.8.1.2 frequency/voltage requirements (second sentence of Note 2 retained). RG 1.9 §1.4 limits apply to load-sequencing transients only; the SE cites Rev. 4 in §2.0 and Rev. 3 in §3.1, so confirm the revision in your licensing basis.</p>
+  <div class="grid">
+    <label><span>Voltage lower (V)</span><input id="b_vl" type="number" value="3740" step="any"></label>
+    <label><span>Voltage upper (V)</span><input id="b_vh" type="number" value="4580" step="any"></label>
+    <label><span>Frequency lower (Hz)</span><input id="b_fl" type="number" value="58.8" step="any"></label>
+    <label><span>Frequency upper (Hz)</span><input id="b_fh" type="number" value="61.2" step="any"></label>
+  </div>
+  <div class="res" id="r6"></div>
+  <h3>Transient / start-test criteria (RG 1.9 via NRC SE)</h3>
+  <div class="grid">
+    <label><span>Load-sequence interval (s)</span><input id="x_si" type="number" value="10" step="any"></label>
+    <label><span>Measured min. transient f (Hz)</span><input id="x_fm" type="number" step="any" placeholder="optional"></label>
+    <label><span>Measured min. transient V (V)</span><input id="x_vm" type="number" step="any" placeholder="optional"></label>
+    <label><span>f recovery time to ±2 % (s)</span><input id="x_ft" type="number" step="any" placeholder="optional"></label>
+    <label><span>V recovery time to ±10 % (s)</span><input id="x_vt" type="number" step="any" placeholder="optional"></label>
+  </div>
+  <div class="res" id="r6b"></div>
+  <h3>NRC conditions on use (SE §3, §4.0, §5.0) — applicability checklist <span class="tag">SE</span></h3>
+  <div id="cond" style="font-size:13.5px"></div>
+  <p class="note" id="condsum"></p>
+</section>
+
+<!-- ============ TAB 7 ============ -->
+<section class="tab" id="t7">
+  <h2>All numbered equations — WCAP-17308-NP, Rev. 0</h2>
+  <p class="note">Equations transcribed from the Rev. 0 report pages (ML12128A090). The -A version’s own pages were not available; NRC conditions on how these equations are applied are in tabs 1–6 (tagged SE). “Tab” shows where the tool implements the equation. Unnumbered relations used by the report (§3.1.1 frequency cube law; §4.1 stroke time) are listed at the end.</p>
+  <div class="tw"><table id="eqtbl"><thead><tr><th>Eq.</th><th>Section</th><th style="text-align:left">Relation as printed</th><th style="text-align:left">Variables / remarks</th><th>Tab</th></tr></thead><tbody></tbody></table></div>
+</section>
+<!-- ============ TAB 8 ============ -->
+<section class="tab" id="t8">
+  <h2>Instrument loop uncertainty — flow, pressure and differential pressure (ISA-67.04.01 / ISA-RP67.04.02)</h2>
+  <p class="note"><b>Scope.</b> This tab is not part of WCAP-17308. It calculates the total loop uncertainty (TLU) of a pressure, differential pressure or flow measurement loop with the setpoint methodology of ANSI/ISA-67.04.01 and ISA-RP67.04.02: random, independent terms are combined by square root of the sum of the squares (SRSS); bias and dependent terms are added algebraically. Terminology follows ISA-51.1. Flow measured with a differential pressure (DP) device is converted with the square-root relation Q ∝ √ΔP. The equations are in the equation list (tab 7, entries U1–U5). The standards themselves were not available to the author of this tool: check the term definitions and the treatment of each term against the current edition of the standard you are working to. This is a calculation aid, not a QA-controlled program.</p>
+  <div class="mgr"><label><span>Loop</span><select id="u_sel"></select></label><label><span>Loop name / tag</span><input id="u_name" type="text"></label><button class="act" id="u_new">+ New loop</button><button class="act" id="u_dup">Duplicate</button><button class="act" id="u_rm">Delete</button><button class="act" id="u_csv">Export all loops (CSV)</button><button class="act" id="u_csv1">Export this loop’s terms (CSV)</button></div>
+  <h3>All loops — summary at the design point (click a row to edit it)</h3>
+  <div class="tw" id="u_sum"></div>
+
+  <h3>Loop definition</h3>
+  <div class="grid">
+    <label><span>Measured quantity</span><select id="u_type"><option value="p">Pressure</option><option value="dp">Differential pressure</option><option value="fdp">Flow from a DP device (square-root)</option><option value="fl">Flow, linear device (magnetic, ultrasonic, turbine, Coriolis)</option></select></label>
+    <label><span>Engineering unit (label)</span><input id="u_unit" type="text" value="gpm"></label>
+    <label><span>Calibrated range: lower (LRV)</span><input id="u_lrv" type="number" step="any" value="0"></label>
+    <label><span>Calibrated range: upper (URV)</span><input id="u_urv" type="number" step="any" value="1000"></label>
+    <label id="u_dps_w"><span>DP transmitter span (DP units; only for terms entered in EU)</span><input id="u_dps" type="number" step="any" value="100"></label>
+    <label id="u_racku_w"><span>Rack terms are stated in</span><select id="u_racku"><option value="f">% of flow span (after the square-root extractor)</option><option value="d">% of DP span (before the extractor)</option></select></label>
+    <label><span>Evaluation points (% of span, comma separated)</span><input id="u_pts" type="text" value="10, 25, 50, 75, 100"></label>
+    <label><span>Design / operating point (% of span)</span><input id="u_dp" type="number" step="any" value="100" min="0"></label>
+    <label><span>Result at confidence</span><select id="u_k"><option value="1">1σ (68 %)</option><option value="2" selected>2σ (95 %)</option><option value="3">3σ (99.7 %)</option></select></label>
+    <label><span>Conditions</span><select id="u_acc"><option value="n">Normal</option><option value="a">Accident (adds SAE, IRE)</option></select></label>
+    <label><span>Required accuracy at the design point (% of span, optional)</span><input id="u_req" type="number" step="any" value=""></label>
+  </div>
+
+  <h3>Drift and environmental effects (give the vendor specification; the term is scaled to your conditions)</h3>
+  <div class="grid">
+    <label><span>Sensor drift spec (% span per t₀)</span><input id="u_sd0" type="number" step="any" value="0.25"></label>
+    <label><span>Rack drift spec (% span per t₀)</span><input id="u_rd0" type="number" step="any" value="0.25"></label>
+    <label><span>Drift spec interval t₀ (months)</span><input id="u_t0" type="number" step="any" value="30"></label>
+    <label><span>Calibration interval T (months)</span><input id="u_T" type="number" step="any" value="18"></label>
+    <label><span>Drift scaling with interval</span><select id="u_dsc"><option value="r">√(T / t₀) (random drift)</option><option value="l">T / t₀ (linear, conservative)</option><option value="n">None (use the spec as is)</option></select></label>
+    <label><span>Sensor temperature effect (% span per spec ΔT)</span><input id="u_ste0" type="number" step="any" value="0.5"></label>
+    <label><span>Spec ΔT (°F or °C, same unit throughout)</span><input id="u_stes" type="number" step="any" value="50"></label>
+    <label><span>Actual sensor ΔT from calibration</span><input id="u_stea" type="number" step="any" value="30"></label>
+    <label><span>Rack temperature effect (% span per spec ΔT)</span><input id="u_rte0" type="number" step="any" value="0.2"></label>
+    <label><span>Rack spec ΔT</span><input id="u_rtes" type="number" step="any" value="50"></label>
+    <label><span>Actual rack ΔT from calibration</span><input id="u_rtea" type="number" step="any" value="20"></label>
+    <label id="u_spe0_w"><span>Static pressure effect (% span per spec Δp, DP only)</span><input id="u_spe0" type="number" step="any" value="0.25"></label>
+    <label id="u_spes_w"><span>Spec static-pressure change (e.g. 1000 psi)</span><input id="u_spes" type="number" step="any" value="1000"></label>
+    <label id="u_spea_w"><span>Actual static pressure − calibration static pressure</span><input id="u_spea" type="number" step="any" value="0"></label>
+  </div>
+  <p class="note">Static pressure effect: the zero shift is normally removed by calibrating at line pressure; enter the span effect only. Drift scaling: ISA-RP67.04.02 lets random drift be extended from the specification interval to the calibration interval; check the project’s own drift study.</p>
+
+  <h3>Uncertainty terms</h3>
+  <p class="note">Enter each term as stated by the vendor or the calibration procedure. <b>Basis:</b> % of span or % of reading are those of the instrument the term belongs to; EU is in the engineering units of the loop output (flow, or pressure). <b>Distribution</b> sets the divisor that brings the term to 1σ before the SRSS (2σ stated: ÷2; 3σ: ÷3; 1σ: ÷1; uniform ±a: ÷√3); the result is then multiplied by the confidence factor chosen above. Process and primary-element terms are in the loop-output variable. Sensor terms are in the DP domain for a flow-from-DP loop and are converted with U2. Bias terms are signed (+ raises the reading) and are added algebraically after the SRSS. Computed rows come from the drift and environmental effects above.</p>
+  <div class="tw"><table id="u_terms"><thead><tr><th style="text-align:left">Term</th><th style="text-align:left">Description</th><th>Value</th><th>Basis</th><th>Distribution</th><th>% of output span at design point</th><th>1σ share (% span)</th></tr></thead><tbody></tbody></table></div>
+
+  <h3>Results</h3>
+  <div class="res" id="u_res"></div>
+  <div class="tw"><table id="u_pts_tbl"><thead><tr><th>Point (% span)</th><th>Value (EU)</th><th>Random: k·SRSS (% span)</th><th>TLU + (% span)</th><th>TLU − (% span)</th><th>TLU + (EU)</th><th>TLU − (EU)</th><th>Larger TLU (% of reading)</th></tr></thead><tbody></tbody></table></div>
+  <h3>Trip setpoint (optional)</h3>
+  <div class="grid">
+    <label><span>Analytical limit (AL), EU</span><input id="u_al" type="number" step="any" value=""></label>
+    <label><span>Trip direction</span><select id="u_dir"><option value="h">Rising (setpoint below AL)</option><option value="l">Falling (setpoint above AL)</option></select></label>
+    <label><span>Additional margin, EU (optional)</span><input id="u_mg" type="number" step="any" value="0"></label>
+  </div>
+  <div class="res" id="u_trip"></div>
+  <p class="note">Limiting trip setpoint = AL ∓ (larger TLU in EU at the AL + margin), as in the setpoint relationships of ISA-RP67.04.02 (equation U5). The TLU is evaluated at the percent of span where the AL lies. Allowable values and as-found / as-left tolerances are not calculated here.</p>
+</section>
+<div class="row"><button class="act" onclick="window.print()">Print / save as PDF</button></div>
+</main>
+
+<script>
+/* ===================== CORE (pure functions) ===================== */
+const srss=(...a)=>Math.sqrt(a.reduce((s,x)=>s+x*x,0));
+const eq12=({V1,V2,f1,f2,S1,Ss})=>{const dS=(Math.pow(V1*f2/(V2*f1),2)-1)*(Ss-S1)+S1*(1-f2/f1);return{dS,S2:S1-dS};};
+const eq10=({T1,T21,S1,Ss})=>(T1/T21-1)*(Ss-S1);
+const eq11=({S1,Ss1,Ss2})=>S1*(1-Ss2/Ss1);
+const eq13=(f,P)=>120*f/P;
+function eq5({Vn,fn,Uf,UV,Ss,Sn}){
+  const k=Math.pow((Vn*(fn+Uf))/((Vn+UV)*fn),2);
+  const vt=(k-1)*(Ss-Sn), ft=((fn+Uf)/fn-1)*Sn;
+  return{k,vt,ft,literal:vt+ft,applied:Math.abs(vt)+ft};
+}
+const eq4=(slope,UQ)=>Math.abs(slope)*UQ;
+const eq6=({H,slope,Us,Sn,Q})=>H*(Math.pow((Sn+Us)/Sn,2)-1)+Math.abs(slope)*(Us/Sn)*Q;
+const eq7=(UH,UHQ,UHS)=>srss(UH,UHQ,UHS);
+const eq1=({rho,g,PD,PS,VD,VS,ZD,ZS})=>144/rho*(PD-PS)+(VD*VD-VS*VS)/(2*g)+(ZD-ZS);
+function slopes(Q,H){return Q.map((q,i)=>{const a=Math.max(0,i-1),b=Math.min(Q.length-1,i+1),dq=Q[b]-Q[a];return dq?(H[b]-H[a])/dq:0;});}
+const dgFreqLoad=(P,fmax,fn)=>P*Math.pow(fmax/fn,3);
+const strokeDelta=({Uf,fn,S,t})=>{const dS=Uf/fn*S;return{dS,dt:dS/S*t};};
+const inertia={eq21:(df,f,Fe)=>2*df/f*Fe,eq20frac:(df,f)=>2*df/f+Math.pow(df/f,2)};
+const torqueV=(T1,V1,V2)=>T1*Math.pow(V2/V1,2);          // Eq 8
+const torqueF=(T1,f1,f2)=>T1*Math.pow(f1/f2,2);          // Eq 9
+function margin({AO,RT,U,Uf,fn}){
+  const h=Math.pow(1+Uf/fn,2)-1, M0=AO/(RT*(1+U)), M1=M0/(1+h);   // AO unchanged
+  return{h,M0,M1,ratio:1/(1+h),req:1+h};
+}
+const fan=({N1,N2,D,rho,CFM,SP,HP})=>({CFM:CFM*(N2/N1)*Math.pow(D,3),SP:SP*Math.pow(N2/N1,2)*Math.pow(D,2)*rho,HP:HP*Math.pow(N2/N1,3)*Math.pow(D,5)*rho});
+
+/* ===================== UI ===================== */
+const $=id=>document.getElementById(id);
+const num=id=>{const v=parseFloat($(id).value);return isNaN(v)?NaN:v;};
+const nv=x=>{const v=parseFloat(x);return isNaN(v)?NaN:v;};
+const f=(x,d=3)=>(x===null||x===undefined||!isFinite(x))?'—':Number(x).toLocaleString(undefined,{maximumFractionDigits:d});
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+const kpi=(k,v,n='')=>`<div class="kpi"><div class="k">${k}</div><div class="v">${v}</div><div class="n">${n}</div></div>`;
+const pill=(ok,a='OK',b='FAIL')=>ok===null?'<span class="pill na">n/a</span>':`<span class="pill ${ok?'ok':'bad'}">${ok?a:b}</span>`;
+
+/* ---------- generic list manager (pumps, MOVs, fans) ---------- */
+function Mgr(o){
+  const m={items:[],cur:0};
+  const sel=$(o.pre+'_sel'),nm=$(o.pre+'_name');
+  m.item=()=>m.items[m.cur];
+  m.save=()=>{const it=m.items[m.cur];if(!it)return;o.ids.forEach(id=>{it[id]=$(id).value;});if(o.saveX)o.saveX(it);};
+  m.load=()=>{
+    const it=m.items[m.cur];
+    o.ids.forEach(id=>{const el=$(id);el.value=(it[id]===undefined||it[id]===null)?'':it[id];if(el.tagName==='SELECT'&&!el.value&&el.options.length)el.selectedIndex=0;});
+    nm.value=it.name;
+    if(o.loadX)o.loadX(it);
+  };
+  m.fill=()=>{
+    sel.innerHTML=m.items.map((it,i)=>`<option value="${i}">${esc(it.name)}</option>`).join('');
+    sel.value=m.cur;$(o.pre+'_rm').disabled=m.items.length<2;
+  };
+  m.go=i=>{m.save();m.cur=i;m.fill();m.load();o.calc();};
+  m.init=first=>{m.items=[first];m.cur=0;m.fill();m.load();};
+  sel.addEventListener('change',()=>m.go(parseInt(sel.value,10)));
+  nm.addEventListener('input',()=>{m.item().name=nm.value||'(unnamed)';m.fill();o.calc();});
+  $(o.pre+'_new').addEventListener('click',()=>{m.save();m.items.push(o.fresh(m.items.length+1));m.cur=m.items.length-1;m.fill();m.load();o.calc();});
+  $(o.pre+'_dup').addEventListener('click',()=>{m.save();const c=JSON.parse(JSON.stringify(m.item()));c.name+=' (copy)';m.items.push(c);m.cur=m.items.length-1;m.fill();m.load();o.calc();});
+  $(o.pre+'_rm').addEventListener('click',()=>{if(m.items.length<2)return;m.items.splice(m.cur,1);m.cur=Math.min(m.cur,m.items.length-1);m.fill();m.load();o.calc();});
+  $(o.sum).addEventListener('click',e=>{if(e.target.closest('select'))return;const tr=e.target.closest('tr[data-i]');if(tr)m.go(parseInt(tr.dataset.i,10));});
+  return m;
+}
+let PM,MM,FM;
+const sumTable=(head,rows)=>'<table class="sumtbl"><thead><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table>';
+const sumRow=(m,i,cells)=>'<tr data-i="'+i+'"'+(i===m.cur?' class="cur"':'')+'>'+cells.map(c=>'<td>'+c+'</td>').join('')+'</tr>';
+
+/* ---------- DG uncertainties and motor registry ---------- */
+let MOT=[],motSeq=0;
+const motorById=id=>MOT.find(m=>String(m.id)===String(id))||MOT[0]||{id:0,tag:'—',Ss:NaN,Sn:NaN};
+const motDef=()=>String(MOT[0].id);
+const addMotor=(tag,Ss,Sn,P)=>{MOT.push({id:++motSeq,tag,Ss,Sn,P:P>0?P:0});};
+function dgU(){
+  return{Vn:num('vn'),fn:num('fn'),Uf:srss(num('ufc')||0,num('ufs')||0,num('ufm')||0),UV:srss(num('uvc')||0,num('uvs')||0)};
+}
+function motorU(d,Ss,Sn){
+  const e=eq5({Vn:d.Vn,fn:d.fn,Uf:d.Uf,UV:d.UV,Ss,Sn});
+  // SE/-A convention: under-case (f−Uf, V−UV) governs the minimum curve; over-case (f+Uf, V+UV) the maximum curve (Eq 12).
+  const under=eq12({V1:d.Vn,V2:d.Vn-d.UV,f1:d.fn,f2:d.fn-d.Uf,S1:Sn,Ss}).dS;
+  const over=-eq12({V1:d.Vn,V2:d.Vn+d.UV,f1:d.fn,f2:d.fn+d.Uf,S1:Sn,Ss}).dS;
+  const mode=$('e5mode').value;
+  let Us,UsMax;
+  if(mode==='se'){Us=Math.abs(under);UsMax=Math.abs(over);}
+  else if(mode==='lit'){Us=UsMax=e.literal;}
+  else{Us=UsMax=e.applied;}
+  return{e,under,over,Us,UsMax};
+}
+function core(){
+  const d=dgU(),mo=motorById($('mref').value),mu=motorU(d,mo.Ss,mo.Sn);
+  return Object.assign({},d,mu,{Ss:mo.Ss,Sn:mo.Sn,tag:mo.tag});
+}
+function refreshMotorSelects(){
+  const opts=MOT.map(m=>`<option value="${m.id}">${esc(m.tag)} (${f(m.Ss,0)} / ${f(m.Sn,0)} rpm)</option>`).join('');
+  document.querySelectorAll('select.motsel').forEach(s=>{
+    const old=s.value;s.innerHTML=opts;
+    s.value=MOT.some(m=>String(m.id)===old)?old:(MOT[0]?String(MOT[0].id):'');
+  });
+}
+const vnum=x=>(x===undefined||x===null||isNaN(x))?'':x;
+function syncMotRows(){
+  const fn=num('fn');
+  [...$('mo_tbl').tBodies[0].rows].forEach((tr,i)=>{
+    const m=MOT[i];if(!m)return;const ss=tr.cells[1].firstChild;
+    if(m.P>0&&isFinite(fn)){m.Ss=eq13(fn,m.P);ss.value=+m.Ss.toFixed(6);ss.readOnly=true;ss.title='= 120·f/P (poles entered)';}
+    else{ss.readOnly=false;ss.title='';}
+  });
+}
+function buildMot(){
+  const tb=$('mo_tbl').tBodies[0];tb.innerHTML='';
+  MOT.forEach((m,i)=>{
+    const tr=tb.insertRow();
+    tr.innerHTML='<td><input type="text" value="'+esc(m.tag)+'"></td><td><input type="number" step="any" value="'+vnum(m.Ss)+'"></td><td><input type="number" step="any" value="'+vnum(m.Sn)+'"></td><td><input type="number" step="any" min="0" value="'+(m.P>0?m.P:'')+'" placeholder="optional"></td>'+'<td></td>'.repeat(4)+'<td><button class="act" type="button" title="Remove this motor">×</button></td>';
+    const ins=tr.querySelectorAll('input');
+    ins[0].addEventListener('input',()=>{m.tag=ins[0].value||'(unnamed)';refreshMotorSelects();calc1();});
+    ins[1].addEventListener('input',()=>{m.Ss=nv(ins[1].value);refreshMotorSelects();calc1();});
+    ins[2].addEventListener('input',()=>{m.Sn=nv(ins[2].value);refreshMotorSelects();calc1();});
+    ins[3].addEventListener('input',()=>{const p=nv(ins[3].value);m.P=p>0?p:0;calc1();refreshMotorSelects();});
+    tr.querySelector('button').addEventListener('click',()=>motDelete(m.id));
+  });
+  syncMotRows();refreshMotorSelects();
+}
+/* re-point pumps / fans / loads that use a motor; fn(oldId) returns the new id (or undefined to leave it). Returns the new loads rows and the count changed. */
+function remapMotorRefs(fn){
+  PM.save();FM.save();let n=0;
+  const chg=(o,k)=>{const t=fn(o[k]);if(t!==undefined&&String(t)!==String(o[k])){o[k]=t;n++;}};
+  PM.items.forEach(it=>chg(it,'p_mot'));FM.items.forEach(it=>chg(it,'fa_mot'));
+  const lr=lRows();lr.forEach(r=>{const t=fn(r[3]);if(t!==undefined&&String(t)!==String(r[3])){r[3]=t;n++;}});
+  return{n,lr};
+}
+function afterMotorChange(lr){
+  buildMot();PM.load();FM.load();buildLoads(lr);calc1();
+}
+function motDelete(id){
+  if(MOT.length<2){$('mo_msg').textContent='At least one motor is required.';return;}
+  const i=MOT.findIndex(m=>m.id===id);if(i<0)return;
+  const gone=MOT[i];MOT.splice(i,1);const to=MOT[0];
+  const r=remapMotorRefs(o=>String(o)===String(gone.id)?to.id:undefined);
+  afterMotorChange(r.lr);
+  $('mo_msg').textContent='Removed '+gone.tag+'.'+(r.n?' '+r.n+' pump / fan / load entr'+(r.n===1?'y':'ies')+' that used it now use '+to.tag+'.':'');
+}
+function renderMotEq(){
+  const V2=num('v2'),f2=num('f2'),t1=num('tq1'),t21=num('t21'),Vn=num('vn'),fn=num('fn');
+  const tb=$('mo_eq').tBodies[0];tb.innerHTML='';
+  MOT.forEach(m=>{
+    const r=eq12({V1:Vn,V2,f1:fn,f2,S1:m.Sn,Ss:m.Ss});
+    const e10=eq10({T1:t1,T21:t21,S1:m.Sn,Ss:m.Ss}),e11=eq11({S1:m.Sn,Ss1:m.Ss,Ss2:m.Ss*f2/fn});
+    tb.insertRow().innerHTML='<td>'+esc(m.tag)+'</td><td>'+f(m.Ss,2)+'</td><td>'+f(120*fn/m.Ss,2)+'</td><td>'+f(r.dS,3)+'</td><td>'+f(r.S2,2)+'</td><td>'+f(100*(r.S2-m.Sn)/m.Sn,3)+' %</td><td>'+f(e10,3)+'</td><td>'+f(e11,3)+'</td>';
+  });
+}
+
+function calc1(){
+  syncMotRows();
+  const c=core();
+  $('r1').innerHTML=
+    kpi('U<sub>f</sub> (Eq 2)',f(c.Uf,4)+' Hz',f(100*c.Uf/c.fn,4)+' % of f<sub>Nom</sub>')+
+    kpi('U<sub>V</sub> (Eq 3)',f(c.UV,3)+' V',f(100*c.UV/c.Vn,4)+' % of V<sub>Nom</sub>')+
+    kpi('U<sub>S</sub> for minimum curve',f(c.Us,3)+' rpm',f(100*c.Us/c.Sn,4)+' % of S<sub>Nom</sub> (speed reduction) — '+esc(c.tag))+kpi('U<sub>S</sub> for maximum curve',f(c.UsMax,3)+' rpm',f(100*c.UsMax/c.Sn,4)+' % of S<sub>Nom</sub> (speed increase)')+kpi('Under case via Eq 12',f(c.under,3)+' rpm','f−U<sub>f</sub>, V−U<sub>V</sub>: speed reduction')+kpi('Over case via Eq 12',f(c.over,3)+' rpm','f+U<sub>f</sub>, V+U<sub>V</sub>: speed increase')+
+    kpi('Voltage term',f(c.e.vt,3)+' rpm','(k−1)(S<sub>Synch</sub>−S<sub>Nom</sub>), k='+f(c.e.k,5))+
+    kpi('Frequency term',f(c.e.ft,3)+' rpm','(U<sub>f</sub>/f<sub>Nom</sub>)·S<sub>Nom</sub>')+
+    kpi('Literal signed Eq 5',f(c.e.literal,3)+' rpm','printed formula as written')+
+    kpi('|Voltage| + frequency',f(c.e.applied,3)+' rpm','worked-example convention (24.55 in report)');
+  // Eq 8-13 (reference motor)
+  const V2=num('v2'),f2=num('f2'),r=eq12({V1:c.Vn,V2,f1:c.fn,f2,S1:c.Sn,Ss:c.Ss});
+  const t1=num('tq1'),t21=num('t21');
+  $('r1b').innerHTML=
+    kpi('Eq 12: ΔS',f(r.dS,3)+' rpm','V₂='+f(V2,1)+' V, f₂='+f(f2,3)+' Hz')+
+    kpi('Eq 12: resulting speed S₁−ΔS',f(r.S2,2)+' rpm',f(100*(r.S2-c.Sn)/c.Sn,3)+' % vs S<sub>Nom</sub>')+
+    kpi('Eq 8: T₂ (voltage)',f(torqueV(t1,c.Vn,V2),3),'T₁(V₂/V₁)²')+
+    kpi('Eq 9: T₂ (frequency)',f(torqueF(t1,c.fn,f2),3),'T₁(f₁/f₂)²')+
+    kpi('Eq 10: ΔS',f(eq10({T1:t1,T21:t21,S1:c.Sn,Ss:c.Ss}),3)+' rpm','(T₁/T₂₋₁ − 1)(S<sub>Synch</sub>−S₁), T₁ from field above')+
+    kpi('Eq 11: ΔS',f(eq11({S1:c.Sn,Ss1:c.Ss,Ss2:c.Ss*f2/c.fn}),3)+' rpm','S₁(1−S<sub>Synch2</sub>/S<sub>Synch1</sub>), S<sub>Synch2</sub>∝f₂')+
+    kpi('Eq 13: S<sub>Synch</sub>',f(eq13(c.fn,num('pol')),1)+' rpm','120f/P at f<sub>Nom</sub>');
+  // registry outputs (all motors)
+  const d=dgU();
+  [...$('mo_tbl').tBodies[0].rows].forEach((tr,i)=>{
+    const m=MOT[i];if(!m)return;const u=motorU(d,m.Ss,m.Sn);
+    tr.cells[4].textContent=f(u.Us,3);tr.cells[5].textContent=f(u.UsMax,3);
+    tr.cells[6].textContent=f(100*u.Us/m.Sn,4)+' %';tr.cells[7].textContent=f(100*u.UsMax/m.Sn,4)+' %';
+  });
+  renderMotEq();
+  $('l_fn').value=c.fn;$('m_uf').value=c.Uf.toFixed(5);$('m_fn').value=c.fn;
+  calc2();calc3();calc4();calc5();
+}
+
+/* ---- Pumps ---- */
+const pumpEx=[[0,3410,-0.035],[50,3398,-0.425],[100,3367,-0.815],[150,3317,-1.205],[200,3247,-1.595],[250,3157,-1.985],[300,3048,-2.375],[350,2920,-2.765],[400,2772,-3.155],[450,2604,-3.545],[500,2417,-3.935],[550,2211,-4.325],[600,1985,-4.715],[650,1739,-5.105]];
+const pumpBlank=()=>[[0,'','','',''],[50,'','','',''],[100,'','','','']];
+function buildPump(rows){
+  const tb=$('p_tbl').tBodies[0];tb.innerHTML='';
+  rows.forEach(r=>{const tr=tb.insertRow();
+    const v=i=>(r[i]===undefined||r[i]===null)?'':r[i];
+    tr.innerHTML=`<td><input type="number" step="any" value="${v(0)}"></td><td><input type="number" step="any" value="${v(1)}"></td><td><input type="number" step="any" value="${v(2)}"></td><td><input type="number" step="any" value="${v(3)}"></td><td><input type="number" step="any" value="${v(4)}"></td>`+'<td></td>'.repeat(8);
+    tr.querySelectorAll('input').forEach(i=>i.addEventListener('input',calc2));});
+  calc2();
+}
+const pRows=()=>[...$('p_tbl').tBodies[0].rows].map(r=>[0,1,2,3,4].map(i=>r.cells[i].firstChild.value));
+function pumpCompute(it){
+  const d=dgU(),mo=motorById(it.p_mot),mu=motorU(d,mo.Ss,mo.Sn),Sn=mo.Sn;
+  const rows=it.rows||[];
+  const Q=rows.map(r=>nv(r[0])),Hn=rows.map(r=>nv(r[1])),Hx=rows.map(r=>nv(r[3]));
+  const fdN=slopes(Q,Hn),fdX=slopes(Q,Hx);
+  const pq=(nv(it.p_uqp)||0)/100,mq=nv(it.p_uqm)||0,UH=nv(it.p_uh)||0;
+  let maxT=0,minW=Infinity,nb=0,bad=0;
+  const out=rows.map((r,i)=>{
+    const UQ=Math.max(pq*Math.abs(Q[i]),mq);
+    const sN=isNaN(nv(r[2]))?fdN[i]:nv(r[2]);
+    const HQ=eq4(sN,UQ),HS=eq6({H:Hn[i],slope:sN,Us:mu.Us,Sn,Q:Q[i]}),Tt=eq7(UH,HQ,HS);
+    const o={UQ,HQ,HS,Tt,adjMin:Hn[i]+Tt,Tx:NaN,adjMax:NaN,band:null};
+    if(isFinite(Tt))maxT=Math.max(maxT,Tt);
+    if(isFinite(Hx[i])){
+      const sX=isNaN(nv(r[4]))?fdX[i]:nv(r[4]);
+      o.Tx=eq7(UH,eq4(sX,UQ),eq6({H:Hx[i],slope:sX,Us:mu.UsMax,Sn,Q:Q[i]}));
+      o.adjMax=Hx[i]-o.Tx;
+      if(isFinite(o.adjMax)&&isFinite(o.adjMin)){o.band=o.adjMax>o.adjMin;nb++;minW=Math.min(minW,o.adjMax-o.adjMin);if(!o.band)bad++;}
+    }
+    return o;
+  });
+  const head=eq1({rho:nv(it.h_rho),g:nv(it.h_g),PD:nv(it.h_pd),PS:nv(it.h_ps),VD:nv(it.h_vd),VS:nv(it.h_vs),ZD:nv(it.h_zd),ZS:nv(it.h_zs)});
+  return{out,mo,mu,Sn,maxT,minW:nb?minW:NaN,bandOK:nb?bad===0:null,np:rows.length,head};
+}
+function calc2(){
+  PM.save();
+  const it=PM.item(),r=pumpCompute(it),rows=[...$('p_tbl').tBodies[0].rows];
+  $('p_us').value=isFinite(r.mu.Us)?r.mu.Us.toFixed(4):'';
+  $('p_usx').value=isFinite(r.mu.UsMax)?r.mu.UsMax.toFixed(4):'';
+  $('p_sn').value=isFinite(r.Sn)?r.Sn:'';
+  rows.forEach((tr,i)=>{
+    const o=r.out[i];if(!o)return;
+    tr.cells[5].textContent=f(o.UQ,2);tr.cells[6].textContent=f(o.HQ,1);tr.cells[7].textContent=f(o.HS,1);tr.cells[8].textContent=f(o.Tt,1);tr.cells[9].textContent=f(o.adjMin,0);
+    tr.cells[10].textContent=f(o.Tx,1);tr.cells[11].textContent=f(o.adjMax,0);tr.cells[12].innerHTML=pill(o.band,'OK','NO BAND');
+  });
+  $('r2').innerHTML=kpi('Developed head ΔH (Eq 1)',f(r.head,2)+' ft','static + velocity + elevation head');
+  renderPumpSum();
+}
+function renderPumpSum(){
+  $('p_sum').innerHTML=sumTable(['Pump','Motor','U<sub>S</sub> min (rpm)','U<sub>S</sub> max (rpm)','Points','Max U<sub>ΔH,Total</sub> (ft)','Min band width (ft)','ΔH Eq 1 (ft)','Band'],
+    PM.items.map((it,i)=>{const r=pumpCompute(it);return sumRow(PM,i,[esc(it.name),'<select class="sumsel" data-pm="'+i+'" title="Driving motor for this pump">'+MOT.map(m=>'<option value="'+m.id+'"'+(String(m.id)===String(r.mo.id)?' selected':'')+'>'+esc(m.tag)+'</option>').join('')+'</select>',f(r.mu.Us,3),f(r.mu.UsMax,3),r.np,f(r.maxT,1),f(r.minW,0),f(r.head,2),pill(r.bandOK,'OK','NO BAND')]);}));
+  if(typeof renderPumpPlot==='function'&&window.PPREADY)renderPumpPlot();
+}
+
+/* ---- Loads ---- */
+const loadTypes={ind:'Inductive (WCAP §3.1.1)',const:'Constant power (WCAP §3.1.2)',indS:'Inductive, licensee form (not in WCAP)',static:'Static V² (not in WCAP)'};
+const loadDef=[['Inductive loads (all)','ind',2000]];
+function buildLoads(rows){
+  const tb=$('l_tbl').tBodies[0];tb.innerHTML='';
+  rows.forEach(r=>{const tr=tb.insertRow();
+    tr.innerHTML=`<td><input type="text" value="${esc(r[0])}"></td><td><select>${Object.entries(loadTypes).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></td><td><select class="motsel"></select></td><td><input type="number" step="any" value="${r[2]}"></td><td></td><td></td><td></td>`;
+    tr.cells[1].firstChild.value=r[1];
+    tr.querySelectorAll('input,select').forEach(i=>i.addEventListener('input',calc3));});
+  refreshMotorSelects();
+  rows.forEach((r,i)=>{if(r[3]!==undefined&&r[3]!==null&&MOT.some(m=>String(m.id)===String(r[3])))tb.rows[i].cells[2].firstChild.value=r[3];});
+  calc3();
+}
+const lRows=()=>[...$('l_tbl').tBodies[0].rows].map(r=>[r.cells[0].firstChild.value,r.cells[1].firstChild.value,r.cells[3].firstChild.value,r.cells[2].firstChild.value]);
+function calc3(){
+  const d=dgU(),fn=d.fn;
+  const fmaxIn=num('l_fmax'),fmax=isFinite(fmaxIn)?fmaxIn:fn+d.Uf;
+  const vF=(num('l_v')||100)/100;
+  let tn=0,te=0;
+  [...$('l_tbl').tBodies[0].rows].forEach(r=>{
+    const t=r.cells[1].firstChild.value,ms=r.cells[2].firstChild,P=parseFloat(r.cells[3].firstChild.value)||0;
+    ms.disabled=(t!=='indS');
+    let E;
+    if(t==='ind')E=dgFreqLoad(P,fmax,fn);
+    else if(t==='indS'){const mo=motorById(ms.value),sp=motorU(d,mo.Ss,mo.Sn).UsMax/mo.Sn;E=P*(1+3*(isFinite(sp)?sp:0));}
+    else if(t==='static')E=P*vF*vF;
+    else E=P;
+    tn+=P;te+=E;r.cells[4].textContent=f(E,2);r.cells[5].textContent=f(E-P,2);r.cells[6].textContent=P?f(100*(E-P)/P,3)+' %':'—';
+  });
+  $('l_tn').textContent=f(tn,2);$('l_te').textContent=f(te,2);$('l_td').textContent=f(te-tn,2);$('l_tp').textContent=tn?f(100*(te-tn)/tn,3)+' %':'—';
+  const dg=num('l_dg');
+  $('r3').innerHTML=kpi('f<sub>max</sub> used',f(fmax,3)+' Hz','cube factor '+f(Math.pow(fmax/fn,3),5))+kpi('Nominal total',f(tn,1)+' kW')+kpi('Evaluated total',f(te,1)+' kW')+kpi('Added DG load',f(te-tn,2)+' kW')+
+    (isFinite(dg)&&dg>0?kpi('DG rating check',pill(te<=dg,'Within rating','Exceeds'),f(100*te/dg,2)+' % of '+f(dg,0)+' kW'):'');
+}
+
+/* ---- MOV ---- */
+function movCompute(it,d){
+  const n=k=>nv(it[k]),Uf=d.Uf,fn=d.fn;
+  const S=n('m_s'),t=n('m_t'),tl=n('m_tl');
+  const st=strokeDelta({Uf,fn,S,t}),tNew=t+st.dt;
+  const dfIn=n('m_df'),df=isFinite(dfIn)?dfIn:Uf,Fe=n('m_fe');
+  const dFe=inertia.eq21(df,fn,Fe),pk=n('m_pk'),al=n('m_al'),pkN=pk+dFe;
+  const Vr=n('m_vr'),Vt=n('m_vt'),tq=torqueV(1,Vr,Vt),rq=n('m_rq')/100;
+  const m=margin({AO:n('m_ao'),RT:n('m_rt'),U:n('m_u'),Uf,fn});
+  return{st,t,tl,tNew,df,Fe,dFe,pkN,al,Vr,Vt,tq,rq,m,okT:tNew<=tl,okL:pkN<=al,okQ:tq>=rq,okM:m.M0>=m.req};
+}
+function calc4(){
+  MM.save();
+  const d=dgU(),it=MM.item(),r=movCompute(it,d),fn=d.fn,m=r.m;
+  $('r4').innerHTML=
+    kpi('Motor speed change ΔS',f(r.st.dS,3)+' rpm','(U<sub>f</sub>/f<sub>Nom</sub>)·S')+
+    kpi('Stroke time change Δt',f(r.st.dt,4)+' s',f(100*r.st.dt/r.t,3)+' % → '+f(r.tNew,3)+' s')+
+    kpi('Stroke time vs limit',pill(r.okT,'Within limit','Exceeds'),'limit '+f(r.tl,3)+' s')+
+    kpi('Inertia ΔF<sub>e</sub> (Eq 25)',f(r.dFe,2)+' lb',f(100*r.dFe/r.Fe,3)+' %; exact Eq 20: '+f(100*inertia.eq20frac(r.df,fn),3)+' %')+
+    kpi('Peak load incl. inertia',f(r.pkN,1)+' lb',f(100*(r.al-r.pkN)/r.al,2)+' % margin to allowable')+
+    kpi('Load limit',pill(r.okL,'Below allowable','Exceeds'),'allowable '+f(r.al,0)+' lb')+
+    kpi('Torque factor (Eq 8)',f(100*r.tq,2)+' % of rated','at '+f(r.Vt,1)+' V of '+f(r.Vr,1)+' V')+
+    kpi('Torque capability',pill(r.okQ,'Adequate','Inadequate'),'required '+f(100*r.rq,1)+' %')+
+    kpi('Head rise from speed',f(100*m.h,3)+' %','(1+U<sub>f</sub>/f)²−1; report rounds to 1.2 %')+
+    kpi('M₀ (Eq 28)',f(m.M0,4),'required ≥ '+f(m.req,4)+' (report: 1.012)')+
+    kpi('M₁/M₀ (Eq 31)',f(m.ratio,4),'report: 0.988')+
+    kpi('Margin check (Eq 33)',pill(r.okM,'Operable','Insufficient'),'M₁ = '+f(m.M1,4)+' (needs ≥ 1)')+
+    kpi('Check at report’s 1.012',pill(m.M0>=1.012,'M₀ ≥ 1.012','M₀ &lt; 1.012'),'');
+  $('m_sum').innerHTML=sumTable(['MOV','Δt (s)','Stroke time','ΔF<sub>e</sub> (lb)','Peak load','Torque avail.','Torque','M₀','Margin','Overall'],
+    MM.items.map((x,i)=>{const q=movCompute(x,d),all=q.okT&&q.okL&&q.okQ&&q.okM;
+      return sumRow(MM,i,[esc(x.name),f(q.st.dt,4),pill(q.okT,'OK','FAIL'),f(q.dFe,1),pill(q.okL,'OK','FAIL'),f(100*q.tq,1)+' %',pill(q.okQ,'OK','FAIL'),f(q.m.M0,3),pill(q.okM,'OK','FAIL'),pill(all,'PASS','REVIEW')]);}));
+}
+
+/* ---- Fans ---- */
+function fanCompute(it,d){
+  const n=k=>nv(it[k]),mo=motorById(it.fa_mot),mu=motorU(d,mo.Ss,mo.Sn);
+  const N1=n('fa_n'),D=n('fa_d'),rho=n('fa_r'),CFM=n('fa_q'),SP=n('fa_sp'),HP=n('fa_hp');
+  const cases=[['N₂ = N₁ − U<sub>S</sub> (under)',N1-mu.Us],['N₂ = N₁ + U<sub>S</sub> (over)',N1+mu.UsMax]].map(([lab,N2])=>{
+    const r=fan({N1,N2,D,rho,CFM,SP,HP});
+    return{lab,N2,r,dq:100*(r.CFM-CFM)/CFM,dsp:100*(r.SP-SP)/SP,dhp:100*(r.HP-HP)/HP};});
+  return{mo,mu,N1,cases,ok:cases.every(c=>Math.abs(c.dq)<=10)};
+}
+function calc5(){
+  FM.save();
+  const d=dgU(),it=FM.item(),r=fanCompute(it,d);
+  $('fa_us').value=isFinite(r.mu.UsMax)?r.mu.UsMax.toFixed(4):'';
+  $('fa_usl').value=isFinite(r.mu.Us)?r.mu.Us.toFixed(4):'';
+  let h='';
+  r.cases.forEach(c=>{
+    h+=kpi(c.lab,f(c.N2,2)+' rpm','')+kpi('CFM₂ (Eq 34)',f(c.r.CFM,1),f(c.dq,3)+' % — '+(Math.abs(c.dq)<=10?'within ±10 %':'outside ±10 %'))+kpi('SP₂ (Eq 35)',f(c.r.SP,3),f(c.dsp,3)+' %')+kpi('HP₂ (Eq 36)',f(c.r.HP,2),f(c.dhp,3)+' %');
+  });
+  $('r5').innerHTML=h;
+  $('fa_sum').innerHTML=sumTable(['Fan','Motor','N₂ under (rpm)','N₂ over (rpm)','CFM Δ % under','CFM Δ % over','Airflow ±10 %','SP Δ % (over)','HP Δ % (over)'],
+    FM.items.map((x,i)=>{const q=fanCompute(x,d);
+      return sumRow(FM,i,[esc(x.name),esc(q.mo.tag),f(q.cases[0].N2,2),f(q.cases[1].N2,2),f(q.cases[0].dq,3),f(q.cases[1].dq,3),pill(q.ok,'OK','OUTSIDE'),f(q.cases[1].dsp,3),f(q.cases[1].dhp,3)]);}));
+}
+
+/* ---- SR bands ---- */
+function calc6(){
+  const c=core(),vl=num('b_vl'),vh=num('b_vh'),fl=num('b_fl'),fh=num('b_fh');
+  $('r6').innerHTML=kpi('Voltage band',f(100*(vl-c.Vn)/c.Vn,2)+' % / +'+f(100*(vh-c.Vn)/c.Vn,2)+' %',f(vl,0)+' – '+f(vh,0)+' V')+kpi('Frequency band',f(100*(fl-c.fn)/c.fn,3)+' % / +'+f(100*(fh-c.fn)/c.fn,3)+' %',f(fl,2)+' – '+f(fh,2)+' Hz');
+  const si=num('x_si'),fm=num('x_fm'),vm=num('x_vm'),ft=num('x_ft'),vt=num('x_vt'),fMin=.95*c.fn,vMin=.75*c.Vn,lim=.6*si,chk=(v,ok)=>isFinite(v)?pill(ok):pill(null);
+  $('r6b').innerHTML=kpi('Min. transient f',f(fMin,2)+' Hz','95 % of nominal')+kpi('Min. transient V',f(vMin,0)+' V','75 % of nominal')+kpi('Recovery time limit',f(lim,2)+' s','60 % of sequence interval')+
+    kpi('f recovery band',f(.98*c.fn,2)+' – '+f(1.02*c.fn,2)+' Hz','±2 %')+kpi('V recovery band',f(.9*c.Vn,0)+' – '+f(1.1*c.Vn,0)+' V','±10 %')+
+    kpi('Measured: min f',chk(fm,fm>=fMin),isFinite(fm)?f(fm,2)+' Hz':'')+kpi('Measured: min V',chk(vm,vm>=vMin),isFinite(vm)?f(vm,0)+' V':'')+kpi('Measured: f recovery',chk(ft,ft<=lim),isFinite(ft)?f(ft,2)+' s':'')+kpi('Measured: V recovery',chk(vt,vt<=lim),isFinite(vt)?f(vt,2)+' s':'');
+}
+
+
+/* ---- Equation table (tab 7) ---- */
+const EQ=[
+['1','§2.2.2','ΔH = (144/ρ)(P_D − P_S) + (V_D² − V_S²)/(2g) + (Z_D − Z_S)','ρ lb/ft³; g ft/s²; P psig; V ft/s; Z ft','2'],
+['2','§2.2.3','U_f = √[(U_Gov)² + (U_Gov-Setting)²]','Hz; governor control and setting uncertainty (SRSS)','1'],
+['3','§2.2.4','U_V = √[(U_Reg)² + (U_Reg-Setting)²]','V; regulator control and setting uncertainty (SRSS)','1'],
+['4','§2.2.5','U_ΔH-Q = |d(ΔH)/dQ|·U_Q','ft; U_Q flow measurement uncertainty, gpm; |d(ΔH)/dQ| in ft/gpm','2'],
+['5','§2.2.6, SE §3.2.6','U_S = [ (V_Nom(f_Nom+U_f) / ((V_Nom+U_V)f_Nom))² − 1 ]·(S_Synch − S_Nom) + [ (f_Nom+U_f)/f_Nom − 1 ]·S_Nom','rpm. Printed form gives 17.05 rpm for the §2.4.6 inputs; the report’s stated 24.55 rpm equals |voltage term| + frequency term, which equals −ΔS from Eq 12 at (f+U_f, V+U_V). Report states U_S ≥ 0.','1'],
+['6','§2.2.7','U_ΔH-S = ΔH·[ ((S_Nom+U_S)/S_Nom)² − 1 ] + |d(ΔH)/dQ|·(U_S/S_Nom)·Q','ft; direct speed effect plus indirect flow effect','2'],
+['7','§2.2.8','U_ΔH,Total = √(U_ΔH² + U_ΔH-Q² + U_ΔH-S²)','ft; min curve + U, max curve − U (§2.3)','2'],
+['8','§2.5.1','T₂ = T₁·(V₂/V₁)²','torque ∝ V²','1, 4'],
+['9','§2.5.2','T₂ = T₁·(f₁/f₂)²','torque inversely ∝ f²','1'],
+['10','§2.5.3','ΔS = (T₁/T₂₋₁ − 1)·(S_Synch − S₁)','T₂₋₁ = torque at condition 2 and speed S₁','1'],
+['11','§2.5.3','ΔS = S₁·(1 − S_Synch2/S_Synch1)','','1'],
+['12','§2.5.3','ΔS = [ (V₁·f₂ / (V₂·f₁))² − 1 ]·(S_Synch − S₁) + S₁·(1 − f₂/f₁)','resulting speed = S₁ − ΔS; sum of voltage and frequency effects','1'],
+['13','§2.6','S_Synch = 120·f / P','P = poles','1'],
+['14','§4.2','E = (WK²/2)·ω²','rotational energy; ω rpm','—'],
+['15','§4.2','E = Work = F_e·δ','F_e inertial force; δ displacement','—'],
+['16','§4.2','WK² = WK²_motor + WK²_reducer + WK²_stem-disc','','—'],
+['17','§4.2','E = C·RPM² = C·ω²','','—'],
+['18','§4.2','ΔE = E_final − E_initial = C((ω + Δω)² − ω²)','','—'],
+['19','§4.2','ΔE = C(2ωΔω + Δω²)','','—'],
+['20','§4.2','ΔE/E = 2Δf/f + (Δf/f)²','','4'],
+['21','§4.2','ΔE/E = 2Δf/f','for Δf/f small (&lt; 10 %)','4'],
+['22','§4.2','ΔE = ΔF_e·δ + F_e·Δδ','total differential of Eq 15','—'],
+['23','§4.2','ΔE/E = ΔF_e/F_e + Δδ/δ','','—'],
+['24','§4.2','ΔE/E = ΔF_e/F_e = 2Δf/f','Δδ/δ negligible','4'],
+['25','§4.2','ΔF_e = (2Δf/f)·F_e','worked example: 0.5 Hz, 4000 lb → 66.7 lb (§4.2.1; text calls it Eq 26)','4'],
+['26','§4.4','Margin (M) = Actuator Output Thrust (AO) / [ Required Thrust (RT)·(1 + Uncertainties (U)) ]','JOG definition for gate valves','4'],
+['27','§4.4','M = AO / [RT·(1+U)]','','4'],
+['28','§4.4','M₀ = AO₀ / [RT₀·(1+U)]','initial steady-state margin','4'],
+['29','§4.4','M₁ = AO₁ / [RT₁·(1+U)]','margin after frequency change','4'],
+['30','§4.4','RT₁ = RT₀·(1 + 0.012)','1.2 % = (1.0058² − 1)·100 from §4.1 example','4'],
+['31','§4.4','M₁/M₀ = 0.988','','4'],
+['32','§4.4','M₁ = 0.988·M₀ ≥ 1.012','as printed; the text requires the resulting margin ≥ 1, so “1.012” appears to be a typo for 1','4'],
+['33','§4.4','M₀ ≥ 1.012','valve operable if initial margin exceeds the pump-output/DP increase of 1.2 %','4'],
+['34','§5.1','CFM₂ = CFM₁·(N₂/N₁)¹·(D₂/D₁)³·(ρ₂/ρ₁)⁰','','5'],
+['35','§5.1','SP₂ = SP₁·(N₂/N₁)²·(D₂/D₁)²·(ρ₂/ρ₁)¹','','5'],
+['36','§5.1','HP₂ = HP₁·(N₂/N₁)³·(D₂/D₁)⁵·(ρ₂/ρ₁)¹','','5'],
+['—','§3.1.1','Load_revised = Load·(f_max/f_Nom)³  (unnumbered)','example: (60.3/60)³ = 1.015; 2000 kW → 2030 kW (+30 kW)','3'],
+['—','§4.1','ΔS_motor = (U_f/f)·S;  Δt = (ΔS_motor/S)·t_stroke  (unnumbered)','example: 0.35 Hz, 3440 rpm → 20 rpm; 10 s stroke → 0.058 s (≈0.6 %)','4']
+];
+EQ.push(
+['U1','ISA-RP67.04.02','TLU± = k·√[ Σ (e_i / d_i)² ] + Σ b⁺ (or Σ b⁻) + SAE + IRE','e_i random, independent terms (PMA, PEA, SRA, SCA, SMTE, SD, STE, SPE, rack terms) in % of output span; d_i divisor to 1σ; k confidence factor; b bias terms added algebraically; SAE, IRE only for accident conditions','8'],
+['U2','square-root relation','e_Q (% flow span) = e_DP (% DP span) / (2·x_Q);  x_DP = x_Q²;  e_DP,reading → e_Q,reading = e_DP,reading / 2','x_Q = Q / Q_span; used for sensor terms of a flow-from-DP loop (and for rack terms stated in the DP domain)','8'],
+['U3','ISA-RP67.04.02','SD = SD₀·√(T / t₀)   (RD likewise)','SD₀ drift spec for t₀ months; T calibration interval; alternatives: linear T/t₀, or none','8'],
+['U4','vendor specification','STE = STE₀·ΔT_actual/ΔT_spec;  SPE = SPE₀·Δp_actual/Δp_spec;  RTE likewise','Linear scaling of the specified effect to the actual conditions','8'],
+['U5','ISA-RP67.04.02','LTSP = AL − (TLU + margin) (rising trip);  LTSP = AL + (TLU + margin) (falling trip)','TLU taken as the larger of TLU+ and TLU− at the AL, in EU','8']);
+$('eqtbl').tBodies[0].innerHTML=EQ.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td class="f">${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td></tr>`).join('');
+
+/* ---- NRC conditions checklist ---- */
+const COND=[
+['Scope: evaluation covers ECCS motors and valves only; other safety-related systems and non-rotating loads (heaters, chargers, igniters, UPS) evaluated independently (SE §4.0, §5.0)'],
+['Margin: plant has operating margin in DG rating and ECCS capability; if marginal, detailed analysis is performed rather than the simplified method (SE §5.0)'],
+['Frequency uncertainty includes governor control, governor setting and the frequency-meter loop (SRSS), using manufacturer tolerances (SE §3.2.3)'],
+['Maximum IST curve adjusted using over-frequency / over-voltage calculation, not only the under-case worked example (SE §3.4)'],
+['Motor small-error assumptions not relied on where margins are small; detailed analysis at the allowable extremes; low-voltage current/heating and motor-life effects considered (SE §3.5)'],
+['DG loading: pumps with service factor &gt; 1.0 or run-out use worst-case load; real and reactive components considered for voltage effects; fuel-oil consumption re-evaluated (SE §3.6–3.8)'],
+['MOVs: analyses verified bounded by allowable DG voltage band; torque unaffected at 90–100 % voltage only with nominal ratings; DP below pump shutoff head follows §4.4 with MPR-2524-A margin guidance (SE §3.9–3.12)'],
+['Heaters and ventilation/charcoal-filter fans evaluated at the allowable DG voltage and frequency band (SE §4.0)'],
+['TS: plant-specific steady-state voltage/frequency bands via license amendment; ±2 % / ±10 % not used as steady-state criteria; SR 3.8.1.2 Note 2 second sentence retained (SE §3.13, §5.0)'],
+['Automatic loads and credited manual loads evaluated; discretionary manual loads excluded (SE §5.0)']];
+$('cond').innerHTML=COND.map((c,i)=>`<label style="flex-direction:row;gap:8px;align-items:flex-start;color:var(--ink);margin:4px 0"><input type="checkbox" class="cc" style="width:auto;margin-top:4px"><span>${c[0]}</span></label>`).join('');
+function condSum(){const n=document.querySelectorAll('.cc:checked').length;$('condsum').textContent=n+' of '+COND.length+' conditions confirmed.';}
+document.querySelectorAll('.cc').forEach(x=>x.addEventListener('change',condSum));condSum();
+
+/* ---- wiring ---- */
+document.querySelectorAll('#tabs button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id===b.dataset.t));}));
+const P_IDS=['p_mot','p_uqp','p_uqm','p_uh','h_rho','h_g','h_pd','h_ps','h_vd','h_vs','h_zd','h_zs'];
+const M_IDS=['m_s','m_t','m_tl','m_df','m_fe','m_pk','m_al','m_vr','m_vt','m_rq','m_ao','m_rt','m_u'];
+const F_IDS=['fa_mot','fa_n','fa_d','fa_r','fa_q','fa_sp','fa_hp'];
+['vn','fn','ufc','ufs','ufm','uvc','uvs','e5mode','mref','v2','f2','pol','tq1','t21'].forEach(id=>$(id).addEventListener('input',()=>{calc1();calc6();}));
+P_IDS.forEach(id=>$(id).addEventListener('input',calc2));
+['l_fmax','l_dg','l_v'].forEach(id=>$(id).addEventListener('input',calc3));
+M_IDS.forEach(id=>$(id).addEventListener('input',calc4));
+F_IDS.forEach(id=>$(id).addEventListener('input',calc5));
+['b_vl','b_vh','b_fl','b_fh','x_si','x_fm','x_vm','x_ft','x_vt'].forEach(id=>$(id).addEventListener('input',calc6));
+$('p_ex').onclick=()=>buildPump(pumpEx);
+$('p_add').onclick=()=>{const r=pRows(),l=r[r.length-1]||[0,0,'','',''];r.push([(parseFloat(l[0])||0)+50,l[1],'','','']);buildPump(r);};
+$('p_del').onclick=()=>{const r=pRows();r.pop();buildPump(r);};
+$('l_add').onclick=()=>{const r=lRows();r.push(['New load','ind',100]);buildLoads(r);};
+$('l_del').onclick=()=>{const r=lRows();r.pop();buildLoads(r);};
+$('l_ex').onclick=()=>{$('l_fmax').value='60.3';$('l_dg').value='2400';buildLoads([['All loads assumed inductive','ind',2000]]);};
+$('mo_add').onclick=()=>{const l=MOT[MOT.length-1];addMotor('Motor '+(MOT.length+1),l.Ss,l.Sn,l.P);buildMot();calc1();$('mo_msg').textContent='';};
+
+/* ---- init ---- */
+addMotor('Motor 1',3600,3530);buildMot();
+buildLoads(loadDef);
+const pumpFresh=n=>({name:'Pump '+n,p_mot:motDef(),p_uqp:2,p_uqm:10,p_uh:34.65,h_rho:62.3,h_g:32.174,h_pd:1500,h_ps:20,h_vd:15,h_vs:8,h_zd:2,h_zs:0,rows:pumpBlank(),tests:[]});
+PM=Mgr({pre:'p',sum:'p_sum',ids:P_IDS,calc:calc2,
+  fresh:pumpFresh,
+  saveX:it=>{it.rows=pRows();},loadX:it=>buildPump(it.rows)});
+MM=Mgr({pre:'m',sum:'m_sum',ids:M_IDS,calc:calc4,
+  fresh:n=>({name:'MOV '+n,m_s:3440,m_t:10,m_tl:10.5,m_df:'',m_fe:4000,m_pk:38000,m_al:42000,m_vr:480,m_vt:384,m_rq:60,m_ao:52000,m_rt:40000,m_u:0.15})});
+FM=Mgr({pre:'fa',sum:'fa_sum',ids:F_IDS,calc:calc5,
+  fresh:n=>({name:'Fan '+n,fa_mot:motDef(),fa_n:1180,fa_d:1,fa_r:1,fa_q:10000,fa_sp:5,fa_hp:20})});
+PM.init(Object.assign(PM.items[0]||{},{name:'Pump 1 (report example)',p_mot:motDef(),p_uqp:2,p_uqm:10,p_uh:34.65,h_rho:62.3,h_g:32.174,h_pd:1500,h_ps:20,h_vd:15,h_vs:8,h_zd:2,h_zs:0,rows:pumpEx.map(r=>r.slice())}));
+MM.init(Object.assign({},{name:'MOV 1'},{m_s:3440,m_t:10,m_tl:10.5,m_df:'',m_fe:4000,m_pk:38000,m_al:42000,m_vr:480,m_vt:384,m_rq:60,m_ao:52000,m_rt:40000,m_u:0.15}));
+FM.init({name:'Fan 1',fa_mot:motDef(),fa_n:1180,fa_d:1,fa_r:1,fa_q:10000,fa_sp:5,fa_hp:20});
+calc1();calc6();
+
+/* ---------- pump curve plot ---------- */
+const PP_COL=['#1f77b4','#d95f02','#1b9e77','#7570b3','#e7298a','#66a61e','#a6761d','#e6ab02'];
+const PPS={sel:null,o:{tmin:1,tmax:1,amin:1,amax:1,band:1,tests:1,fade:1,tlab:0}}; /* sel: array of pump names, null = current pump only */
+function ppNice(lo,hi,n){
+  if(!(hi>lo)){hi=lo+1;}
+  const raw=(hi-lo)/n,p=Math.pow(10,Math.floor(Math.log10(raw))),m=raw/p,st=(m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*p;
+  const a=Math.floor(lo/st)*st,b=Math.ceil(hi/st)*st,t=[];for(let v=a;v<=b+st/2;v+=st)t.push(+v.toFixed(10));
+  return{a,b,t,st};
+}
+function ppSelected(){
+  const names=PM.items.map(i=>i.name);
+  let sel=(PPS.sel||[]).filter(n=>names.includes(n));
+  if(PPS.sel===null||(!sel.length&&PPS.sel.length===0&&PPS.init===undefined)){sel=[PM.item().name];}
+  return sel;
+}
+function renderPumpPlot(){
+  const box=$('pp_plot');if(!box)return;
+  const names=PM.items.map(i=>i.name);
+  if(PPS.sel===null)PPS.sel=[PM.item().name];
+  PPS.sel=PPS.sel.filter(n=>names.includes(n));
+  $('pp_pumps').innerHTML='<b style="font-size:13px">Pumps:</b>'+PM.items.map((it,i)=>'<label class="ppc"><input type="checkbox" data-p="'+i+'"'+(PPS.sel.includes(it.name)?' checked':'')+'><span class="pp-sw" style="background:'+PP_COL[i%PP_COL.length]+';margin:0"></span>'+esc(it.name)+'</label>').join('')+'<button class="act" type="button" id="pp_all">All</button><button class="act" type="button" id="pp_none">None</button>';
+  $('pp_opts').querySelectorAll('input[data-o]').forEach(c=>{c.checked=!!PPS.o[c.dataset.o];});
+  {const cur=$('pt_sel').value;$('pt_sel').innerHTML=PM.items.map((it,i)=>'<option value="'+i+'">'+esc(it.name)+'</option>').join('');$('pt_sel').value=(cur!==''&&+cur<PM.items.length)?cur:String(PM.cur);}
+  const series=[];
+  PM.items.forEach((it,i)=>{
+    if(!PPS.sel.includes(it.name))return;
+    const r=pumpCompute(it),pts=it.rows.map((row,k)=>({q:nv(row[0]),hn:nv(row[1]),hx:nv(row[3]),an:r.out[k].adjMin,ax:r.out[k].adjMax})).filter(p=>isFinite(p.q));
+    series.push({it,i,pts,col:PP_COL[i%PP_COL.length],tests:ptFiltered(it)});
+  });
+  const ys=[],xs=[];
+  if(PPS.o.tests)series.forEach(s=>s.tests.forEach(t=>{xs.push(t.q);ys.push(t.h);}));
+  series.forEach(s=>s.pts.forEach(p=>{xs.push(p.q);
+    if(PPS.o.tmin&&isFinite(p.hn))ys.push(p.hn);if(PPS.o.tmax&&isFinite(p.hx))ys.push(p.hx);
+    if(PPS.o.amin&&isFinite(p.an))ys.push(p.an);if(PPS.o.amax&&isFinite(p.ax))ys.push(p.ax);}));
+  if(!series.length||!ys.length||!xs.length){box.innerHTML='<p class="note" style="padding:14px">Select at least one pump and one curve with data to plot.</p>';$('pp_leg').innerHTML='';renderPumpTests(series);return;}
+  const W=900,H=500,L=80,R=24,T=20,B=56,pw=W-L-R,ph=H-T-B;
+  const xr=ppNice(Math.min(0,...xs),Math.max(...xs),8),yl=Math.min(...ys),yh=Math.max(...ys),pad=(yh-yl)*0.06||1,yr=ppNice(yl-pad,yh+pad,8);
+  const X=q=>L+pw*(q-xr.a)/(xr.b-xr.a),Y=h=>T+ph*(1-(h-yr.a)/(yr.b-yr.a));
+  const fmt=v=>String(+v.toPrecision(6));
+  let o='<svg id="pp_svgel" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Pump curves">';
+  yr.t.forEach(v=>{o+='<line class="gl" x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(v)+'" y2="'+Y(v)+'"/><text x="'+(L-8)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+fmt(v)+'</text>';});
+  xr.t.forEach(v=>{o+='<line class="gl" y1="'+T+'" y2="'+(T+ph)+'" x1="'+X(v)+'" x2="'+X(v)+'"/><text x="'+X(v)+'" y="'+(T+ph+18)+'" text-anchor="middle">'+fmt(v)+'</text>';});
+  o+='<line class="ax" x1="'+L+'" x2="'+L+'" y1="'+T+'" y2="'+(T+ph)+'"/><line class="ax" x1="'+L+'" x2="'+(W-R)+'" y1="'+(T+ph)+'" y2="'+(T+ph)+'"/>';
+  o+='<text x="'+(L+pw/2)+'" y="'+(H-10)+'" text-anchor="middle" style="font-weight:600">Flow Q (gpm)</text><text transform="translate(18 '+(T+ph/2)+') rotate(-90)" text-anchor="middle" style="font-weight:600">Developed head ΔH (ft)</text>';
+  const line=(vals,dash,sw,col)=>{const pp=vals.filter(v=>isFinite(v[1]));return pp.length>1?'<polyline fill="none" stroke="'+col+'" stroke-width="'+sw+'"'+(dash?' stroke-dasharray="'+dash+'"':'')+' stroke-linejoin="round" points="'+pp.map(v=>X(v[0]).toFixed(1)+','+Y(v[1]).toFixed(1)).join(' ')+'"/>':'';};
+  series.forEach(s=>{
+    const P=s.pts;
+    if(PPS.o.band&&PPS.o.amin&&PPS.o.amax){
+      const ok=P.filter(p=>isFinite(p.an)&&isFinite(p.ax));
+      if(ok.length>1&&ok.every(p=>p.ax>p.an))o+='<polygon fill="'+s.col+'" fill-opacity="0.14" stroke="none" points="'+ok.map(p=>X(p.q).toFixed(1)+','+Y(p.ax).toFixed(1)).concat(ok.slice().reverse().map(p=>X(p.q).toFixed(1)+','+Y(p.an).toFixed(1))).join(' ')+'"/>';
+    }
+    if(PPS.o.tmin)o+=line(P.map(p=>[p.q,p.hn]),'6 4',1.6,s.col);
+    if(PPS.o.tmax)o+=line(P.map(p=>[p.q,p.hx]),'6 4',1.6,s.col);
+    if(PPS.o.amin){o+=line(P.map(p=>[p.q,p.an]),'',2.4,s.col);P.forEach(p=>{if(isFinite(p.an))o+='<circle cx="'+X(p.q).toFixed(1)+'" cy="'+Y(p.an).toFixed(1)+'" r="4" fill="'+s.col+'"><title>'+esc(s.it.name)+' — adjusted minimum: Q = '+fmt(p.q)+' gpm, ΔH = '+f(p.an,1)+' ft</title></circle>';});}
+    if(PPS.o.amax){o+=line(P.map(p=>[p.q,p.ax]),'',2.4,s.col);P.forEach(p=>{if(isFinite(p.ax))o+='<rect x="'+(X(p.q)-3.6).toFixed(1)+'" y="'+(Y(p.ax)-3.6).toFixed(1)+'" width="7.2" height="7.2" fill="'+s.col+'"><title>'+esc(s.it.name)+' — adjusted maximum: Q = '+fmt(p.q)+' gpm, ΔH = '+f(p.ax,1)+' ft</title></rect>';});}
+  });
+  if(PPS.o.tests)series.forEach(s=>{
+    const ds=s.tests.map(t=>t.dn).filter(isFinite),d0=Math.min(...ds),d1=Math.max(...ds);
+    s.tests.forEach((t,ti)=>{
+      const cx=X(t.q),cy=Y(t.h),op=PPS.o.fade&&d1>d0&&isFinite(t.dn)?(0.35+0.65*(t.dn-d0)/(d1-d0)):1;
+      o+='<polygon points="'+cx.toFixed(1)+','+(cy-7).toFixed(1)+' '+(cx+7).toFixed(1)+','+cy.toFixed(1)+' '+cx.toFixed(1)+','+(cy+7).toFixed(1)+' '+(cx-7).toFixed(1)+','+cy.toFixed(1)+'" fill="'+s.col+'" fill-opacity="'+op.toFixed(2)+'" stroke="#fff" stroke-width="1.4"><title>'+esc(s.it.name)+' — test '+esc(t.d)+': Q = '+fmt(t.q)+' gpm, ΔH = '+f(t.h,1)+' ft'+(t.note?' ('+esc(t.note)+')':'')+'</title></polygon>';
+      if(PPS.o.tlab)o+='<text x="'+(cx+10).toFixed(1)+'" y="'+(cy-8-(ti%3)*12).toFixed(1)+'" style="font-size:10.5px">'+esc(t.d)+'</text>';
+    });
+  });
+  o+='</svg>';box.innerHTML=o;
+  renderPumpTests(series);
+  $('pp_leg').innerHTML=series.map(s=>'<span style="margin-right:16px;white-space:nowrap"><span class="pp-sw" style="background:'+s.col+'"></span>'+esc(s.it.name)+' ('+esc(motorById(s.it.p_mot).tag)+')</span>').join('')+'<br>Dashed: as-tested curves. Solid with circle markers: adjusted minimum curve. Solid with square markers: adjusted maximum curve. Shaded: acceptable band. Diamonds: pump test points'+(PPS.o.tests&&PPS.o.fade?' (older tests lighter)':'')+'.';
+}
+$('pp_pumps').addEventListener('change',e=>{const c=e.target;if(!c.dataset||c.dataset.p===undefined)return;const n=PM.items[+c.dataset.p].name;PPS.sel=(PPS.sel||[]).filter(x=>x!==n);if(c.checked)PPS.sel.push(n);renderPumpPlot();});
+$('pp_pumps').addEventListener('click',e=>{if(e.target.id==='pp_all'){PPS.sel=PM.items.map(i=>i.name);renderPumpPlot();}if(e.target.id==='pp_none'){PPS.sel=[];renderPumpPlot();}});
+$('pp_opts').addEventListener('change',e=>{const c=e.target;if(c.dataset&&c.dataset.o){PPS.o[c.dataset.o]=c.checked?1:0;renderPumpPlot();}});
+$('pp_svg').onclick=()=>{const sv=$('pp_svgel');if(!sv)return;
+  const css='text{font:12px sans-serif;fill:#111}.gl{stroke:#d9dee5}.ax{stroke:#555;stroke-width:1.2}';
+  const txt=sv.outerHTML.replace('>','><style>'+css+'</style><rect width="100%" height="100%" fill="#fff"/>');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'image/svg+xml'}));a.download='wcap17308_pump_curves.svg';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};
+
+$('p_sum').addEventListener('change',e=>{const sl=e.target.closest('select.sumsel');if(!sl)return;const i=+sl.dataset.pm;PM.save();PM.items[i].p_mot=sl.value;if(i===PM.cur)$('p_mot').value=sl.value;calc2();});
+/* ---------- pump test performance data (Rev 06) ---------- */
+const pad2=n=>String(n).padStart(2,'0');
+function normDate(s){
+  s=String(s===undefined||s===null?'':s).trim();if(!s)return'';let m;
+  if((m=/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/.exec(s)))return m[1]+'-'+pad2(m[2])+'-'+pad2(m[3]);
+  if((m=/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/.exec(s))){let y=+m[3];if(y<100)y+=2000;return y+'-'+pad2(m[1])+'-'+pad2(m[2]);}
+  const d=new Date(s);return isNaN(d)?'':d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
+}
+const dNum=iso=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(iso||'');return m?Date.UTC(+m[1],+m[2]-1,+m[3])/86400000:NaN;};
+function ptFiltered(it){
+  const a=dNum($('pt_from').value),b=dNum($('pt_to').value);
+  return (it.tests||[]).map(t=>({d:t[0],dn:dNum(t[0]),q:nv(t[1]),h:nv(t[2]),note:t[3]||''})).filter(t=>isFinite(t.q)&&isFinite(t.h)&&(!isFinite(a)||!isFinite(t.dn)||t.dn>=a)&&(!isFinite(b)||!isFinite(t.dn)||t.dn<=b));
+}
+function interpCurve(pts,q){
+  const p=pts.filter(v=>isFinite(v[0])&&isFinite(v[1])).sort((x,y)=>x[0]-y[0]);
+  if(p.length<2||q<p[0][0]||q>p[p.length-1][0])return NaN;
+  for(let i=1;i<p.length;i++)if(q<=p[i][0]){const d=p[i][0]-p[i-1][0];return d===0?p[i][1]:p[i-1][1]+(p[i][1]-p[i-1][1])*(q-p[i-1][0])/d;}
+  return NaN;
+}
+function ptEval(it,t,r){
+  const rows=it.rows.map((row,k)=>({q:nv(row[0]),hn:nv(row[1]),hx:nv(row[3]),an:r.out[k].adjMin,ax:r.out[k].adjMax}));
+  const hn=interpCurve(rows.map(x=>[x.q,x.hn]),t.q),an=interpCurve(rows.map(x=>[x.q,x.an]),t.q),ax=interpCurve(rows.map(x=>[x.q,x.ax]),t.q);
+  const margin=isFinite(an)?t.h-an:NaN;
+  let st=null;
+  if(isFinite(an)){st=t.h>=an;if(st&&isFinite(ax)&&t.h>ax)st=false;}
+  return{hn,an,ax,margin,pct:isFinite(margin)&&t.h?100*margin/t.h:NaN,ok:st,over:isFinite(ax)&&t.h>ax};
+}
+function renderPumpTests(series){
+  const tb=$('pt_eval').tBodies[0];tb.innerHTML='';const tr=[];
+  series.forEach(s=>{
+    const r=pumpCompute(s.it),ev=s.tests.slice().sort((a,b)=>(a.dn||0)-(b.dn||0)).map(t=>({t,e:ptEval(s.it,t,r)}));
+    ev.forEach(x=>{tb.insertRow().innerHTML='<td style="text-align:left">'+esc(s.it.name)+'</td><td style="text-align:left">'+esc(x.t.d)+'</td><td>'+f(x.t.q,2)+'</td><td>'+f(x.t.h,2)+'</td><td>'+f(x.e.hn,2)+'</td><td>'+f(x.e.an,2)+'</td><td>'+f(x.e.margin,2)+'</td><td>'+f(x.e.pct,2)+' %</td><td>'+f(x.e.ax,2)+'</td><td>'+(x.e.ok===null?'<span class="pill na">outside curve range</span>':pill(x.e.ok,'ACCEPTABLE',x.e.over?'ABOVE ADJ. MAX':'BELOW ADJ. MIN'))+'</td>';});
+    const m=ev.filter(x=>isFinite(x.e.margin)&&isFinite(x.t.dn));
+    if(m.length>=3&&m[m.length-1].t.dn>m[0].t.dn){
+      const n=m.length,mx=m.reduce((a,x)=>a+x.t.dn,0)/n,my=m.reduce((a,x)=>a+x.e.margin,0)/n;
+      let sxx=0,sxy=0;m.forEach(x=>{sxx+=(x.t.dn-mx)**2;sxy+=(x.t.dn-mx)*(x.e.margin-my);});
+      const sl=sxx>0?sxy/sxx:0,last=m[m.length-1];
+      let txt=esc(s.it.name)+': margin trend '+f(sl*365.25,2)+' ft per year over '+n+' points';
+      if(sl<0&&last.e.margin>0){const d=last.t.dn+(my+sl*(last.t.dn-mx)>0?(my+sl*(last.t.dn-mx))/(-sl):last.e.margin/(-sl)),dt=new Date(d*86400000);txt+='; the fitted line reaches the adjusted minimum curve about '+dt.getUTCFullYear()+'-'+pad2(dt.getUTCMonth()+1)+'-'+pad2(dt.getUTCDate());}
+      tr.push(txt+'.');
+    }
+  });
+  if(!tb.rows.length){tb.insertRow().innerHTML='<td colspan="10" class="note" style="text-align:left">No test points for the pumps and dates selected.</td>';}
+  $('pt_trend').innerHTML=tr.join('<br>');
+}
+function ptItem(){return PM.items[+$('pt_sel').value];}
+function ptBuild(){
+  const it=ptItem(),tb=$('pt_tbl').tBodies[0];tb.innerHTML='';if(!it)return;it.tests=it.tests||[];
+  it.tests.forEach((t,i)=>{
+    const r=tb.insertRow();
+    r.innerHTML='<td style="text-align:left"><input type="date" value="'+esc(t[0]||'')+'"></td><td><input type="number" step="any" value="'+esc(t[1]===undefined?'':t[1])+'"></td><td><input type="number" step="any" value="'+esc(t[2]===undefined?'':t[2])+'"></td><td style="text-align:left"><input type="text" value="'+esc(t[3]||'')+'"></td><td><button class="act" type="button" title="Remove this point">×</button></td>';
+    const ins=r.querySelectorAll('input');
+    ins.forEach((el,k)=>el.addEventListener('input',()=>{it.tests[i][k]=k===0?normDate(el.value):k===3?el.value:(el.value===''?'':parseFloat(el.value));renderPumpPlot();}));
+    r.querySelector('button').addEventListener('click',()=>{it.tests.splice(i,1);ptBuild();renderPumpPlot();});
+  });
+}
+$('pt_sel').addEventListener('change',ptBuild);
+$('pt_add').onclick=()=>{const it=ptItem();if(!it)return;it.tests=it.tests||[];const t=new Date();it.tests.push([t.getFullYear()+'-'+pad2(t.getMonth()+1)+'-'+pad2(t.getDate()),'','','']);ptBuild();renderPumpPlot();};
+$('pt_sort').onclick=()=>{const it=ptItem();if(!it)return;it.tests.sort((a,b)=>(dNum(a[0])||0)-(dNum(b[0])||0));ptBuild();renderPumpPlot();};
+$('pt_clr').onclick=()=>{const it=ptItem();if(!it)return;it.tests=[];ptBuild();renderPumpPlot();};
+$('pt_from').addEventListener('input',renderPumpPlot);$('pt_to').addEventListener('input',renderPumpPlot);
+$('pt_tbl').addEventListener('paste',e=>{
+  const t=(e.clipboardData||window.clipboardData).getData('text');if(!/[\t\n\r]/.test(t.trim()))return;
+  const it=ptItem();if(!it)return;e.preventDefault();it.tests=it.tests||[];
+  const td=e.target.closest('td'),r0=td?td.parentNode.rowIndex-1:it.tests.length,c0=td?td.cellIndex:0;
+  let rows=t.replace(/\r/g,'').split('\n').filter(l=>l.trim()!=='').map(l=>l.split('\t').map(x=>x.trim()));
+  if(c0===0&&rows.length&&!normDate(rows[0][0])&&!isFinite(parseFloat(rows[0][1])))rows.shift();
+  rows.forEach((cols,k)=>{const idx=r0+k;while(it.tests.length<=idx)it.tests.push(['','','','']);
+    cols.slice(0,4-c0).forEach((v,j)=>{const c=c0+j;if(c===0)it.tests[idx][0]=normDate(v);else if(c===3)it.tests[idx][3]=v;else{const n=parseFloat(v.replace(/,/g,''));it.tests[idx][c]=isNaN(n)?'':n;}});});
+  ptBuild();renderPumpPlot();
+});
+$('pt_csv').onclick=()=>{
+  const L=[csvLine(['pump','date','q_gpm','h_ft','note','min_curve_h_ft','adj_min_h_ft','margin_to_adj_min_ft','margin_pct_of_head','adj_max_h_ft','result','case'])];
+  PM.items.forEach(it=>{const r=pumpCompute(it);(it.tests||[]).forEach(t0=>{const t={d:t0[0],dn:dNum(t0[0]),q:nv(t0[1]),h:nv(t0[2]),note:t0[3]||''};if(!isFinite(t.q)||!isFinite(t.h))return;const e=ptEval(it,t,r);
+    L.push(csvLine([it.name,t.d,t.q,t.h,t.note,rnd(e.hn),rnd(e.an),rnd(e.margin),rnd(e.pct),rnd(e.ax),e.ok===null?'outside curve range':e.ok?'acceptable':(e.over?'above adjusted max':'below adjusted min'),$('casename').value]));});});
+  dlText('wcap17308_pump_test_data.csv',L.join('\r\n')+'\r\n');
+};
+$('pt_tpl').onclick=()=>{
+  const nm=PM.items[0]?PM.items[0].name:'Pump 1';
+  dlText('wcap17308_pump_test_data_template.csv',['# WCAP-17308 tool: pump test performance points. One row per test point; the pump must already be in the tool.','# date as yyyy-mm-dd (m/d/yyyy also accepted), flow in gpm, head in ft, note optional.',csvLine(['pump','date','q_gpm','h_ft','note']),csvLine([nm,'2024-03-12',1000,3350,'Q1 2024 IST']),csvLine([nm,'2024-09-18',1000,3338,'Q3 2024 IST']),csvLine([nm,'2025-03-11',1000,3321,'Q1 2025 IST'])].join('\r\n')+'\r\n');
+};
+
+window.PPREADY=true;ptBuild();renderPumpPlot();
+/* ---------- paste into the motor table ---------- */
+$('mo_tbl').addEventListener('paste',e=>{
+  const t=(e.clipboardData||window.clipboardData).getData('text');
+  if(!/[\t\n\r]/.test(t.trim()))return;
+  const inp=e.target;if(!inp.matches||!inp.matches('input'))return;
+  const td=inp.closest('td');if(!td)return;
+  e.preventDefault();
+  const r0=td.parentNode.rowIndex-1,c0=td.cellIndex;
+  let rows=t.replace(/\r/g,'').split('\n').filter(l=>l.trim()!=='').map(l=>l.split('\t'));
+  if(c0===0&&rows.length&&rows[0].length>=3&&isNaN(parseFloat(rows[0][1]))&&isNaN(parseFloat(rows[0][2])))rows.shift();
+  rows.forEach((cols,k)=>{
+    const idx=r0+k;
+    while(MOT.length<=idx)addMotor('Motor '+(MOT.length+1),NaN,NaN,0);
+    const m=MOT[idx];
+    cols.slice(0,4-c0).forEach((v,j)=>{
+      const c=c0+j;v=v.trim();
+      if(c===0)m.tag=v||m.tag;else if(c===1)m.Ss=nv(v);else if(c===2)m.Sn=nv(v);else{const p=nv(v);m.P=p>0?p:0;}
+    });
+  });
+  buildMot();calc1();
+  $('mo_msg').textContent='Pasted '+rows.length+' row'+(rows.length===1?'':'s')+'.';
+});
+
+/* ---------- CSV helpers ---------- */
+const csvCell=v=>{v=(v===null||v===undefined||(typeof v==='number'&&!isFinite(v)))?'':String(v);return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
+const csvLine=a=>a.map(csvCell).join(',');
+const rnd=x=>(typeof x==='number'&&isFinite(x))?+x.toPrecision(10):x;
+function dlText(name,text){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['﻿'+text],{type:'text/csv;charset=utf-8'}));a.download=name;
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+function parseCSV(text){
+  const lines=String(text).replace(/^﻿/,'').split(/\r\n|\n|\r/).map(l=>l).filter(l=>l.trim()!==''&&!/^\s*#/.test(l));
+  if(!lines.length)return{rows:[],delim:','};
+  const first=lines[0],cnt=c=>first.split(c).length-1;
+  const delim=cnt('\t')>=Math.max(cnt(','),cnt(';'))&&cnt('\t')>0?'\t':(cnt(';')>cnt(',')?';':',');
+  const rows=lines.map(l=>{
+    const out=[];let cur='',q=false;
+    for(let i=0;i<l.length;i++){
+      const c=l[i];
+      if(q){if(c==='"'){if(l[i+1]==='"'){cur+='"';i++;}else q=false;}else cur+=c;}
+      else if(c==='"')q=true;
+      else if(c===delim){out.push(cur);cur='';}
+      else cur+=c;
+    }
+    out.push(cur);return out.map(x=>x.trim());
+  });
+  return{rows,delim};
+}
+const hnorm=s=>String(s).toLowerCase().replace(/[^a-z0-9]/g,'');
+const colOf=(hdr,al)=>hdr.findIndex(h=>al.includes(h));
+const A_MOT={tag:['tag','motor','motortag','name','motorname','id'],ss:['ssynch','ssynchrpm','synchspeed','synchspeedrpm','synchronousspeed','synchronousspeedrpm','synchrpm'],sn:['snom','snomrpm','nominalspeed','nominalspeedrpm','ratedspeed','ratedspeedrpm','fullloadspeed','fullloadrpm','speedrpm'],p:['poles','p','numberofpoles','polecount']};
+const A_PMP={pump:['pump','pumptag','pumpname'],motor:['motor','motortag','drivingmotor','driver','drivermotor'],q:['q','flow','qgpm','flowgpm','qflow'],hmin:['hmin','dhmin','hminft','dhminft','headmin'],dmin:['dhdqmin','dhdqminftgpm','slopemin','dhdqminimum'],hmax:['hmax','dhmax','hmaxft','dhmaxft','headmax'],dmax:['dhdqmax','dhdqmaxftgpm','slopemax','dhdqmaximum'],
+  uqp:['uqpct','uqpercent','uqp','uq'],uqm:['uqmin','uqmingpm','uqminimum'],uh:['uhead','uheadft','uh','uhmeasurement','udh'],rho:['rho','rholbft3','density'],g:['g','gfts2','gravity'],pd:['pd','pdpsig','pdpsi'],ps:['ps','pspsig','pspsi'],vd:['vd','vdfts','vdfps'],vs:['vs','vsfts','vsfps'],zd:['zd','zdft'],zs:['zs','zsft']};
+/* blank -> undefined, invalid -> NaN, else number (decimal comma allowed with a semicolon separator) */
+const fnum=(x,delim)=>{if(x===undefined||x===null||String(x).trim()==='')return undefined;let t=String(x).trim();if(delim===';')t=t.replace(',','.');return /^[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?$/.test(t)?parseFloat(t):NaN;};
+
+/* ---------- import ---------- */
+function importTexts(files){ /* files: [{name,text}] */
+  const log=[],L=(k,m)=>log.push([k,m]);
+  const mode=$('imp_mode').value;
+  const recM=[],grpP=new Map(),tstP=new Map();let nMF=0,nPF=0,nTF=0;
+  files.forEach(fl=>{
+    const P=parseCSV(fl.text);
+    if(P.rows.length<2){L('bad',fl.name+': no data rows found.');return;}
+    const hdr=P.rows[0].map(hnorm),d=P.delim;
+    const cp={};Object.keys(A_PMP).forEach(k=>{cp[k]=colOf(hdr,A_PMP[k]);});
+    const cm={};Object.keys(A_MOT).forEach(k=>{cm[k]=colOf(hdr,A_MOT[k]);});
+    const ct={date:colOf(hdr,['date','testdate','dateoftest']),h:colOf(hdr,['h','head','headft','hft','dh','dhft','testhead','measuredhead']),note:colOf(hdr,['note','notes','comment','testid','test','procedure'])};
+    const isTest=cp.pump>=0&&cp.q>=0&&ct.date>=0&&ct.h>=0&&cp.hmin<0;
+    const isPump=!isTest&&cp.pump>=0&&cp.q>=0&&cp.hmin>=0;
+    const isMot=!isTest&&!isPump&&cm.tag>=0&&cm.sn>=0;
+    if(isTest){
+      nTF++;
+      P.rows.slice(1).forEach((r,i)=>{
+        const ln=fl.name+' line '+(i+2),name=(r[cp.pump]||'').trim(),dt=normDate(r[ct.date]),q=fnum(r[cp.q],d),h=fnum(r[ct.h],d);
+        if(!name){L('bad',ln+': pump name is blank; row skipped.');return;}
+        if(!dt){L('bad',ln+' ('+name+'): date not recognised ("'+(r[ct.date]||'')+'"); row skipped.');return;}
+        if(q===undefined||isNaN(q)||h===undefined||isNaN(h)){L('bad',ln+' ('+name+'): flow and head must be numbers; row skipped.');return;}
+        const key=name.toLowerCase();if(!tstP.has(key))tstP.set(key,{name,rows:[]});tstP.get(key).rows.push([dt,q,h,ct.note>=0?(r[ct.note]||'').trim():'']);
+      });
+    }
+    else if(isPump){
+      nPF++;
+      P.rows.slice(1).forEach((r,i)=>{
+        const ln=fl.name+' line '+(i+2),name=(r[cp.pump]||'').trim();
+        if(!name){L('bad',ln+': pump name is blank; row skipped.');return;}
+        const q=fnum(r[cp.q],d),h=fnum(r[cp.hmin],d);
+        if(q===undefined||isNaN(q)||h===undefined||isNaN(h)){L('bad',ln+' ('+name+'): q and h_min must be numbers; row skipped.');return;}
+        const opt=k=>cp[k]>=0?fnum(r[cp[k]],d):undefined;
+        const hx=opt('hmax'),dn=opt('dmin'),dx=opt('dmax');
+        if([hx,dn,dx].some(v=>v!==undefined&&isNaN(v))){L('bad',ln+' ('+name+'): a slope or maximum-curve cell is not a number; row skipped.');return;}
+        const key=name.toLowerCase();
+        if(!grpP.has(key))grpP.set(key,{name,rows:[],lv:{},motor:'',file:fl.name});
+        const g=grpP.get(key);
+        g.rows.push([q,h,dn===undefined?'':dn,hx===undefined?'':hx,dx===undefined?'':dx]);
+        if(!g.motor&&cp.motor>=0&&(r[cp.motor]||'').trim())g.motor=r[cp.motor].trim();
+        ['uqp','uqm','uh','rho','g','pd','ps','vd','vs','zd','zs'].forEach(k=>{const v=opt(k);if(v!==undefined&&g.lv[k]===undefined){if(isNaN(v))L('bad',ln+' ('+name+'): '+k+' is not a number; ignored.');else g.lv[k]=v;}});
+      });
+    }else if(isMot){
+      nMF++;const fn=num('fn');
+      P.rows.slice(1).forEach((r,i)=>{
+        const ln=fl.name+' line '+(i+2),tag=(r[cm.tag]||'').trim();
+        if(!tag){L('bad',ln+': tag is blank; row skipped.');return;}
+        let Sn=fnum(r[cm.sn],d),Ss=cm.ss>=0?fnum(r[cm.ss],d):undefined,p=cm.p>=0?fnum(r[cm.p],d):undefined;
+        if(Sn===undefined||isNaN(Sn)||Sn<=0){L('bad',ln+' ('+tag+'): s_nom_rpm must be a positive number; row skipped.');return;}
+        if((Ss!==undefined&&isNaN(Ss))||(p!==undefined&&(isNaN(p)||p<=0))){L('bad',ln+' ('+tag+'): s_synch_rpm or poles is not a valid number; row skipped.');return;}
+        if(Ss===undefined&&p===undefined){L('bad',ln+' ('+tag+'): give s_synch_rpm or poles; row skipped.');return;}
+        if(Ss===undefined)Ss=eq13(fn,p);
+        else if(p!==undefined&&Math.abs(eq13(fn,p)-Ss)>0.005*Ss){L('warn',ln+' ('+tag+'): S_Synch '+f(Ss,1)+' rpm does not equal 120·f/P = '+f(eq13(fn,p),1)+' rpm at f = '+fn+' Hz; the poles value was ignored.');p=undefined;}
+        if(Sn>=Ss){L('bad',ln+' ('+tag+'): s_nom_rpm ('+Sn+') must be below S_Synch ('+f(Ss,1)+'); row skipped.');return;}
+        const prev=recM.findIndex(x=>x.tag.toLowerCase()===tag.toLowerCase());
+        if(prev>=0){L('warn',ln+': motor "'+tag+'" appears more than once; the later row is used.');recM.splice(prev,1);}
+        recM.push({tag,Ss,Sn,P:p>0?p:0});
+      });
+    }else L('bad',fl.name+': not recognised. A motors file needs the columns tag and s_nom_rpm; a pumps file needs pump, q and h_min; a test-data file needs pump, date, q and h.');
+  });
+  /* motors first so pumps can refer to them */
+  if(recM.length){
+    if(mode==='replace'){
+      const oldTag=new Map(MOT.map(m=>[String(m.id),m.tag.toLowerCase()]));
+      MOT=recM.map(r=>({id:++motSeq,tag:r.tag,Ss:r.Ss,Sn:r.Sn,P:r.P}));
+      const byTag=new Map(MOT.map(m=>[m.tag.toLowerCase(),m.id]));let lost=0;
+      const res=remapMotorRefs(old=>{const t=byTag.get(oldTag.get(String(old)));if(t===undefined){lost++;return MOT[0].id;}return t;});
+      afterMotorChange(res.lr);
+      L('ok','Motors: list replaced with '+recM.length+' motor'+(recM.length===1?'':'s')+'.');
+      if(lost)L('warn',lost+' pump / fan / load entr'+(lost===1?'y':'ies')+' used a motor that is not in the new list and now use '+MOT[0].tag+'. Check them.');
+    }else{
+      let add=0,upd=0;
+      recM.forEach(r=>{const m=MOT.find(x=>x.tag.toLowerCase()===r.tag.toLowerCase());if(m){m.Ss=r.Ss;m.Sn=r.Sn;m.P=r.P;upd++;}else{addMotor(r.tag,r.Ss,r.Sn,r.P);add++;}});
+      buildMot();calc1();
+      L('ok','Motors: '+add+' added, '+upd+' updated.');
+    }
+  }
+  if(grpP.size){
+    PM.save();
+    const items=[];let miss=0;
+    grpP.forEach(g=>{
+      if(g.rows.length<2){L('bad','Pump "'+g.name+'" ('+g.file+'): needs at least 2 curve points; skipped.');return;}
+      const it=pumpFresh(0);it.name=g.name;it.rows=g.rows;
+      const mo=g.motor?MOT.find(m=>m.tag.toLowerCase()===g.motor.toLowerCase()):null;
+      if(mo)it.p_mot=mo.id;else{it.p_mot=MOT[0].id;L('warn','Pump "'+g.name+'": motor "'+(g.motor||'(blank)')+'" is not in the motor list; '+MOT[0].tag+' was used. Add the motor and select it on the pump tab.');miss++;}
+      const mp={uqp:'p_uqp',uqm:'p_uqm',uh:'p_uh',rho:'h_rho',g:'h_g',pd:'h_pd',ps:'h_ps',vd:'h_vd',vs:'h_vs',zd:'h_zd',zs:'h_zs'};
+      Object.keys(mp).forEach(k=>{if(g.lv[k]!==undefined)it[mp[k]]=g.lv[k];});
+      items.push(it);
+    });
+    if(items.length){
+      let add=0,upd=0,first=0;
+      if(mode==='replace'){items.forEach(it=>{const o=PM.items.find(x=>x.name.toLowerCase()===it.name.toLowerCase());if(o)it.tests=o.tests||[];});PM.items=items;first=0;L('ok','Pumps: list replaced with '+items.length+' pump'+(items.length===1?'':'s')+'.');}
+      else{
+        items.forEach((it,k)=>{const i=PM.items.findIndex(x=>x.name.toLowerCase()===it.name.toLowerCase());if(i>=0){it.tests=PM.items[i].tests||[];PM.items[i]=it;upd++;if(k===0)first=i;}else{PM.items.push(it);add++;if(k===0)first=PM.items.length-1;}});
+        L('ok','Pumps: '+add+' added, '+upd+' updated.');
+      }
+      PM.cur=first;PM.fill();PM.load();calc2();
+    }
+  }
+  if(tstP.size){
+    PM.save();
+    tstP.forEach(g=>{
+      const it=PM.items.find(x=>x.name.toLowerCase()===g.name.toLowerCase());
+      if(!it){L('warn','Test data for pump "'+g.name+'" skipped: the pump is not in the list. Import or create the pump first.');return;}
+      if(mode==='replace')it.tests=g.rows.slice();
+      else{it.tests=it.tests||[];let a=0;g.rows.forEach(r=>{if(!it.tests.some(t=>t[0]===r[0]&&+t[1]===r[1]&&+t[2]===r[2])){it.tests.push(r);a++;}});}
+      L('ok','Test data for "'+it.name+'": '+(mode==='replace'?g.rows.length+' point'+(g.rows.length===1?'':'s')+' (replaced)':'points added/updated, '+it.tests.length+' in total')+'.');
+    });
+    ptBuild();renderPumpPlot();
+  }
+  if(!recM.length&&!grpP.size&&!tstP.size&&!log.length)L('bad','Nothing to import.');
+  return log;
+}
+function showLog(log){
+  const col={ok:'var(--ok)',warn:'var(--warn)',bad:'var(--bad)'};
+  $('imp_log').innerHTML=log.map(x=>'<div style="color:'+col[x[0]]+'">'+(x[0]==='bad'?'Error: ':x[0]==='warn'?'Warning: ':'')+esc(x[1])+'</div>').join('');
+}
+$('i_btn').onclick=()=>$('imp_file').click();
+$('imp_file').addEventListener('change',e=>{
+  const fls=[...e.target.files];if(!fls.length)return;
+  Promise.all(fls.map(fl=>new Promise(res=>{const rd=new FileReader();rd.onload=()=>res({name:fl.name,text:String(rd.result)});rd.onerror=()=>res({name:fl.name,text:''});rd.readAsText(fl);})))
+    .then(files=>{try{showLog(importTexts(files));}catch(err){showLog([['bad','Import failed: '+err.message]]);}e.target.value='';});
+});
+$('i_tm').onclick=()=>dlText('wcap17308_motors_template.csv',[
+  '# WCAP-17308 tool: motor import. One row per motor. Lines starting with # are ignored.',
+  '# tag and s_nom_rpm are required. Give s_synch_rpm, poles, or both (if only poles: S_synch = 120*f/P at the nominal f entered in the tool).',
+  csvLine(['tag','s_synch_rpm','s_nom_rpm','poles']),
+  csvLine(['Motor 1 (report example)',3600,3530,'']),
+  csvLine(['Pump B motor','',1780,4]),
+  csvLine(['Fan C motor',1200,1185,'']),''].join('\r\n'));
+$('i_tp').onclick=()=>{
+  const hd=['pump','motor','uq_pct','uq_min_gpm','u_head_ft','q_gpm','h_min_ft','dhdq_min_ft_gpm','h_max_ft','dhdq_max_ft_gpm','rho_lb_ft3','g_ft_s2','pd_psig','ps_psig','vd_ft_s','vs_ft_s','zd_ft','zs_ft'];
+  const lines=['# WCAP-17308 tool: pump import. One row per curve point; repeat the pump name on every row of that pump.',
+    '# motor must be a tag from the motor list. Pump-level columns (motor ... zs_ft) are read from the first row that has a value. q and h_min are required; dhdq and h_max columns may be blank.',csvLine(hd)];
+  pumpEx.forEach((r,i)=>lines.push(csvLine(['Pump 1 (report example)',i===0?'Motor 1 (report example)':'',i===0?2:'',i===0?10:'',i===0?34.65:'',r[0],r[1],r[2],'','',i===0?62.3:'',i===0?32.174:'',i===0?1500:'',i===0?20:'',i===0?15:'',i===0?8:'',i===0?2:'',i===0?0:''])));
+  dlText('wcap17308_pumps_template.csv',lines.join('\r\n')+'\r\n');
+};
+
+/* ---------- CSV export ---------- */
+$('mo_csv').onclick=()=>{
+  const d=dgU(),V2=num('v2'),f2=num('f2'),t1=num('tq1'),t21=num('t21'),fn=d.fn;
+  const lines=[csvLine(['tag','s_synch_rpm','s_nom_rpm','poles','Uf_Hz','UV_V','Us_min_curve_rpm','Us_max_curve_rpm','Us_min_pct_of_SNom','Us_max_pct_of_SNom','Eq12_dS_rpm','Eq12_speed_rpm','Eq10_dS_rpm','Eq11_dS_rpm','case'])];
+  MOT.forEach(m=>{
+    const u=motorU(d,m.Ss,m.Sn),r=eq12({V1:d.Vn,V2,f1:fn,f2,S1:m.Sn,Ss:m.Ss});
+    lines.push(csvLine([m.tag,rnd(m.Ss),rnd(m.Sn),m.P>0?m.P:'',rnd(d.Uf),rnd(d.UV),rnd(u.Us),rnd(u.UsMax),rnd(100*u.Us/m.Sn),rnd(100*u.UsMax/m.Sn),rnd(r.dS),rnd(r.S2),rnd(eq10({T1:t1,T21:t21,S1:m.Sn,Ss:m.Ss})),rnd(eq11({S1:m.Sn,Ss1:m.Ss,Ss2:m.Ss*f2/fn})),$('casename').value]));
+  });
+  dlText('wcap17308_motor_results.csv',lines.join('\r\n')+'\r\n');
+};
+$('p_csv').onclick=()=>{
+  PM.save();
+  const lines=[csvLine(['pump','motor','uq_pct','uq_min_gpm','u_head_ft','q_gpm','h_min_ft','dhdq_min_ft_gpm','h_max_ft','dhdq_max_ft_gpm','Us_min_rpm','Us_max_rpm','UQ_gpm','U_dH_Q_ft','U_dH_S_ft','U_dH_total_min_ft','adj_min_curve_ft','U_dH_total_max_ft','adj_max_curve_ft','band_ok','case'])];
+  PM.items.forEach(it=>{
+    const r=pumpCompute(it);
+    it.rows.forEach((row,i)=>{const o=r.out[i];
+      lines.push(csvLine([it.name,r.mo.tag,it.p_uqp,it.p_uqm,it.p_uh,row[0],row[1],row[2],row[3],row[4],rnd(r.mu.Us),rnd(r.mu.UsMax),rnd(o.UQ),rnd(o.HQ),rnd(o.HS),rnd(o.Tt),rnd(o.adjMin),rnd(o.Tx),rnd(o.adjMax),o.band===null?'':(o.band?'yes':'no'),$('casename').value]));});
+  });
+  dlText('wcap17308_pump_results.csv',lines.join('\r\n')+'\r\n');
+};
+
+/* ===================== TAB 8: instrument loop uncertainty (ISA-67.04.01 / ISA-RP67.04.02) ===================== */
+const U_ROWS=[
+ ['G','Process'],
+ ['pma','PMA','Process measurement accuracy (static head, density / temperature compensation, flow profile, installation effects)','P','','r'],
+ ['pea','PEA','Primary element accuracy (orifice, venturi, nozzle, pitot, tap location)','P','','r'],
+ ['G','Sensor / transmitter'],
+ ['sra','SRA','Sensor reference accuracy','S','','s'],
+ ['sca','SCA','Sensor calibration accuracy (calibration standard and procedure)','S','','s'],
+ ['smte','SMTE','Sensor measurement and test equipment accuracy','S','','s'],
+ ['sd','SD','Sensor drift over the calibration interval (calculated)','S','sd','s'],
+ ['ste','STE','Sensor temperature effect (calculated)','S','ste','s'],
+ ['spe','SPE','Sensor static pressure effect, DP sensors (calculated)','S','spe','s'],
+ ['soth','SOTH','Other sensor effects (power supply, humidity, vibration, RFI / EMI, over-range)','S','','s'],
+ ['G','Rack / signal processing'],
+ ['rra','RRA','Rack reference accuracy (signal conditioner, square-root extractor, indicator, A/D conversion)','R','','s'],
+ ['rca','RCA','Rack calibration accuracy','R','','s'],
+ ['rmte','RMTE','Rack measurement and test equipment accuracy','R','','s'],
+ ['rd','RD','Rack drift over the calibration interval (calculated)','R','rd','s'],
+ ['rte','RTE','Rack temperature effect (calculated)','R','rte','s'],
+ ['rread','READ','Readability / display resolution','R','','s'],
+ ['G','Bias and dependent terms (added algebraically)'],
+ ['sae','SAE','Sensor accident-environment effect (magnitude, applied in both directions; accident conditions only)','B','','s'],
+ ['ire','IRE','Insulation-resistance effect (magnitude, both directions; accident conditions only)','B','','s'],
+ ['bias','BIAS','Other known bias (signed: + raises the reading, − lowers it)','B','','s']
+];
+const U_TERMS=U_ROWS.filter(r=>r[0]!=='G');
+const U_IDS=['u_type','u_unit','u_lrv','u_urv','u_dps','u_racku','u_pts','u_dp','u_k','u_acc','u_req',
+  'u_sd0','u_rd0','u_t0','u_T','u_dsc','u_ste0','u_stes','u_stea','u_rte0','u_rtes','u_rtea','u_spe0','u_spes','u_spea','u_al','u_dir','u_mg'];
+U_TERMS.forEach(r=>{if(!r[4])U_IDS.push('u_'+r[0]+'_v');if(r[3]!=='B'||true){if(!r[4])U_IDS.push('u_'+r[0]+'_b');}U_IDS.push('u_'+r[0]+'_d');});
+const U_DIV={'1':1,'2':2,'3':3,'u':Math.sqrt(3)};
+(function buildUTerms(){
+  const tb=$('u_terms').tBodies[0];tb.innerHTML='';
+  const bas='<option value="s">% of span</option><option value="r">% of reading</option><option value="e">EU (output units)</option>';
+  const dst='<option value="2">2σ / 95 % (stated)</option><option value="3">3σ</option><option value="1">1σ</option><option value="u">Uniform ±a</option>';
+  U_ROWS.forEach(r=>{
+    if(r[0]==='G'){const tr=tb.insertRow();tr.className='grp';tr.innerHTML='<td colspan="7">'+r[1]+'</td>';return;}
+    const tr=tb.insertRow();tr.dataset.code=r[0];
+    const isB=r[3]==='B';
+    tr.innerHTML='<td>'+r[1]+'</td><td>'+r[2]+'</td>'+
+      '<td>'+(r[4]?'<span id="u_'+r[0]+'_c">—</span>':'<input id="u_'+r[0]+'_v" type="number" step="any" value="0">')+'</td>'+
+      '<td>'+(r[4]?'% of span':'<select id="u_'+r[0]+'_b">'+bas+'</select>')+'</td>'+
+      '<td>'+(isB?'<span class="note">direct (no divisor)</span><select id="u_'+r[0]+'_d" hidden><option value="1">1σ</option></select>':'<select id="u_'+r[0]+'_d">'+dst+'</select>')+'</td>'+
+      '<td id="u_'+r[0]+'_o">—</td><td id="u_'+r[0]+'_s">—</td>';
+  });
+})();
+
+function uncFresh(n){
+  const o={name:'Loop '+n,u_type:'p',u_unit:'psig',u_lrv:0,u_urv:1500,u_dps:100,u_racku:'f',u_pts:'10, 25, 50, 75, 100',u_dp:100,u_k:2,u_acc:'n',u_req:'',
+    u_sd0:0.25,u_rd0:0.25,u_t0:30,u_T:18,u_dsc:'r',u_ste0:0.5,u_stes:50,u_stea:30,u_rte0:0.2,u_rtes:50,u_rtea:20,u_spe0:0.25,u_spes:1000,u_spea:0,u_al:'',u_dir:'h',u_mg:0};
+  U_TERMS.forEach(r=>{if(!r[4])o['u_'+r[0]+'_v']=0;if(!r[4])o['u_'+r[0]+'_b']=r[5];o['u_'+r[0]+'_d']=r[3]==='B'?'1':'2';});
+  return o;
+}
+function uncExample(){
+  const o=uncFresh(1);
+  Object.assign(o,{name:'FT-101 feedwater flow (example data)',u_type:'fdp',u_unit:'gpm',u_urv:1000,u_dps:100,u_racku:'f',u_al:900,u_mg:0,
+    u_pma_v:0.5,u_pma_b:'r',u_pea_v:0.5,u_pea_b:'r',u_sra_v:0.075,u_sca_v:0.10,u_smte_v:0.10,u_rra_v:0.25,u_rca_v:0.10,u_rmte_v:0.10,u_rread_v:0.25});
+  return o;
+}
+const uV=(it,id)=>{const v=parseFloat(it[id]);return isNaN(v)?0:v;};
+/* value (% of output span) of one term at output fraction xq, plus its divisor */
+function uncTermValue(it,r,xq){
+  const code=r[0],grp=r[3],type=it.u_type,lrv=uV(it,'u_lrv'),urv=uV(it,'u_urv'),span=urv-lrv,dps=parseFloat(it.u_dps);
+  let v,b;
+  if(r[4]==='sd'||r[4]==='rd'){
+    const t0=uV(it,'u_t0'),T=uV(it,'u_T'),k=it.u_dsc==='l'?T/t0:it.u_dsc==='n'?1:Math.sqrt(T/t0);
+    v=uV(it,r[4]==='sd'?'u_sd0':'u_rd0')*(t0>0?k:1);b='s';
+  }else if(r[4]==='ste'||r[4]==='rte'||r[4]==='spe'){
+    const a=r[4]==='ste'?['u_ste0','u_stes','u_stea']:r[4]==='rte'?['u_rte0','u_rtes','u_rtea']:['u_spe0','u_spes','u_spea'];
+    const ds=uV(it,a[1]);v=ds!==0?uV(it,a[0])*Math.abs(uV(it,a[2]))/Math.abs(ds):0;b='s';
+    if(r[4]==='spe'&&type!=='dp'&&type!=='fdp')v=0;
+  }else{v=uV(it,'u_'+code+'_v');b=it['u_'+code+'_b']||r[5];}
+  const dpDomain=type==='fdp'&&(grp==='S'||(grp==='R'&&it.u_racku==='d'));
+  let out;
+  if(dpDomain){
+    const xd=xq*xq;let eD;
+    if(b==='s')eD=v;else if(b==='r')eD=v*xd;else eD=dps>0?v/dps*100:NaN;
+    out=eD/(2*xq);
+  }else{
+    const rf=type==='fdp'||type==='fl'?xq:(span>0?(lrv+xq*span)/span:xq);
+    if(b==='s')out=v;else if(b==='r')out=v*rf;else out=span>0?v/span*100:NaN;
+  }
+  return{raw:v,basis:b,out:out};
+}
+function uncAt(it,xq){
+  const k=parseFloat(it.u_k)||2,acc=it.u_acc==='a';
+  let s2=0,bp=0,bm=0,sym=0;const rows=[];
+  U_TERMS.forEach(r=>{
+    const tv=uncTermValue(it,r,xq),e=isFinite(tv.out)?tv.out:0;
+    if(r[3]==='B'){
+      if(r[0]==='bias'){if(e>0)bp+=e;else bm+=-e;rows.push({r,tv,sig:NaN,used:true});}
+      else{if(acc)sym+=Math.abs(e);rows.push({r,tv,sig:NaN,used:acc});}
+    }else{
+      const sig=e/(U_DIV[it['u_'+r[0]+'_d']]||2);s2+=sig*sig;rows.push({r,tv,sig,used:true});
+    }
+  });
+  const R=k*Math.sqrt(s2),plus=R+bp+sym,minus=R+bm+sym;
+  return{R,plus,minus,max:Math.max(plus,minus),rows,k};
+}
+function uncParse(it){
+  return String(it.u_pts||'').split(/[,;\s]+/).map(t=>parseFloat(t)).filter(v=>isFinite(v)&&v>0&&v<=125);
+}
+function uncCompute(it){
+  const lrv=uV(it,'u_lrv'),urv=uV(it,'u_urv'),span=urv-lrv,type=it.u_type,flow=type==='fdp'||type==='fl';
+  const valid=span>0&&(!flow||lrv===0);
+  const euAt=xq=>(flow?0:lrv)+xq*span;
+  const rfAt=xq=>flow?xq:(span>0?(lrv+xq*span)/span:xq);
+  const pts=uncParse(it).map(x=>{const q=x/100,u=uncAt(it,q);return{x,eu:euAt(q),u,plusEU:u.plus/100*span,minusEU:u.minus/100*span,pctRead:rfAt(q)>0?u.max/rfAt(q):NaN};});
+  const dp=parseFloat(it.u_dp),dq=(isFinite(dp)&&dp>0?dp:100)/100,du=uncAt(it,dq);
+  const al=parseFloat(it.u_al);let trip=null;
+  if(isFinite(al)&&span>0){
+    const xa=(flow?al:(al-lrv))/span;
+    if(xa>0&&xa<=1.25){const ua=uncAt(it,xa),mg=uV(it,'u_mg'),tEU=ua.max/100*span;trip={xa:xa*100,ua,tEU,sp:it.u_dir==='h'?al-(tEU+mg):al+(tEU+mg),mg};}
+  }
+  return{valid,span,flow,pts,dq,du,duEU:du.max/100*span,trip,euAt,rfAt};
+}
+function uncLabel(it){return it.u_unit||'EU';}
+function calc8(){
+  UM.save();
+  const it=UM.item(),type=it.u_type,fdp=type==='fdp',dpq=type==='dp'||fdp;
+  $('u_dps_w').style.display=fdp?'':'none';$('u_racku_w').style.display=fdp?'':'none';
+  ['u_spe0_w','u_spes_w','u_spea_w'].forEach(id=>{$(id).style.display=dpq?'':'none';});
+  const r=uncCompute(it),un=uncLabel(it);
+  /* term table at the design point */
+  const du=r.du;
+  du.rows.forEach(x=>{
+    const c=x.r[0];
+    const cell=$('u_'+c+'_c');if(cell)cell.textContent=f(x.tv.raw,4);
+    $('u_'+c+'_o').textContent=f(x.tv.out,4);
+    $('u_'+c+'_s').textContent=x.r[3]==='B'?(x.used?'(algebraic)':'(not applied)'):f(x.sig,4);
+  });
+  const warn=[];
+  if(!(r.span>0))warn.push('The upper range value must be above the lower range value.');
+  if(r.flow&&uV(it,'u_lrv')!==0)warn.push('Flow ranges must start at 0: the square-root and percent-of-reading relations assume zero flow at 0 % of span.');
+  if(!r.pts.length)warn.push('No valid evaluation point (use numbers above 0 and up to 125, e.g. 10, 50, 100).');
+  if(fdp&&r.pts.some(p=>p.x<10))warn.push('Below about 10 % of flow span the DP signal is below 1 % of the DP span; the converted uncertainty is large and the loop is normally not used there.');
+  const req=parseFloat(it.u_req),ok=isFinite(req)?du.max<=req:null;
+  $('u_res').innerHTML=(warn.length?'<div class="note" style="color:var(--bad);flex-basis:100%">'+warn.map(esc).join('<br>')+'</div>':'')+
+    kpi('Design point '+f(r.dq*100,2)+' % of span',f(r.euAt(r.dq),3)+' '+esc(un),'value at the design point')+
+    kpi('TLU at the design point','+'+f(du.plus,3)+' / −'+f(du.minus,3)+' % span','+ / − direction, '+du.k+'σ confidence')+
+    kpi('TLU at the design point (EU)','+'+f(du.plus/100*r.span,3)+' / −'+f(du.minus/100*r.span,3)+' '+esc(un),'')+
+    kpi('Random part k·SRSS',f(du.R,3)+' % span',isFinite(req)?'required ≤ '+f(req,3)+' % span ':'')+
+    (ok===null?'':kpi('Check against required accuracy',pill(ok,'OK','EXCEEDS'),'larger of + and − TLU'));
+  const tb=$('u_pts_tbl').tBodies[0];tb.innerHTML='';
+  r.pts.forEach(p=>{tb.insertRow().innerHTML='<td>'+f(p.x,2)+'</td><td>'+f(p.eu,3)+' '+esc(un)+'</td><td>'+f(p.u.R,3)+'</td><td>+'+f(p.u.plus,3)+'</td><td>−'+f(p.u.minus,3)+'</td><td>+'+f(p.plusEU,3)+'</td><td>−'+f(p.minusEU,3)+'</td><td>'+f(p.pctRead,3)+' %</td>';});
+  if(r.trip){
+    const t=r.trip;
+    $('u_trip').innerHTML=kpi('AL at '+f(t.xa,2)+' % of span',f(parseFloat(it.u_al),3)+' '+esc(un),'')+kpi('Larger TLU at the AL',f(t.tEU,3)+' '+esc(un),f(t.ua.max,3)+' % span')+kpi('Limiting trip setpoint (LTSP)',f(t.sp,3)+' '+esc(un),(it.u_dir==='h'?'AL − (TLU + margin)':'AL + (TLU + margin)'));
+  }else $('u_trip').innerHTML=isFinite(parseFloat(it.u_al))?'<div class="note" style="color:var(--bad)">The AL is outside 0–125 % of the calibrated span.</div>':'<div class="note">Enter an analytical limit to calculate the trip setpoint.</div>';
+  renderUncSum();
+}
+function renderUncSum(){
+  $('u_sum').innerHTML=sumTable(['Loop','Quantity','Range','Design pt (% span)','TLU + (% span)','TLU − (% span)','TLU + / − (EU)','Required (% span)','Check'],
+    UM.items.map((it,i)=>{const r=uncCompute(it),q={p:'Pressure',dp:'DP',fdp:'Flow (DP, √)',fl:'Flow (linear)'}[it.u_type]||'',req=parseFloat(it.u_req);
+      return sumRow(UM,i,[esc(it.name),q,f(uV(it,'u_lrv'),2)+' – '+f(uV(it,'u_urv'),2)+' '+esc(uncLabel(it)),f(r.dq*100,1),'+'+f(r.du.plus,3),'−'+f(r.du.minus,3),'+'+f(r.du.plus/100*r.span,3)+' / −'+f(r.du.minus/100*r.span,3),isFinite(req)?f(req,3):'—',pill(isFinite(req)?r.du.max<=req:null,'OK','EXCEEDS')]);}));
+}
+let UM;
+UM=Mgr({pre:'u',sum:'u_sum',ids:U_IDS,calc:calc8,fresh:uncFresh});
+UM.init(uncExample());
+document.querySelectorAll('#t8 input, #t8 select').forEach(el=>{if(el.id&&!/^u_(sel|name)$/.test(el.id))el.addEventListener('input',calc8);});
+document.querySelectorAll('#t8 select').forEach(el=>el.addEventListener('change',calc8));
+calc8();
+
+/* CSV export of tab 8 */
+$('u_csv').onclick=()=>{
+  UM.save();
+  const L=[csvLine(['loop','quantity','unit','LRV','URV','confidence_sigma','conditions','point_pct_span','value_EU','random_kSRSS_pct_span','TLU_plus_pct_span','TLU_minus_pct_span','TLU_plus_EU','TLU_minus_EU','larger_TLU_pct_reading','case'])];
+  UM.items.forEach(it=>{const r=uncCompute(it);
+    r.pts.forEach(p=>L.push(csvLine([it.name,it.u_type,it.u_unit,uV(it,'u_lrv'),uV(it,'u_urv'),p.u.k,it.u_acc==='a'?'accident':'normal',p.x,rnd(p.eu),rnd(p.u.R),rnd(p.u.plus),rnd(p.u.minus),rnd(p.plusEU),rnd(p.minusEU),rnd(p.pctRead),$('casename').value])));});
+  dlText('wcap17308_instrument_uncertainty.csv',L.join('\r\n')+'\r\n');
+};
+$('u_csv1').onclick=()=>{
+  UM.save();const it=UM.item(),r=uncCompute(it);
+  const L=[csvLine(['loop','point_pct_span','term','group','input_value','input_basis','distribution','value_pct_output_span','sigma_1_pct_span','applied'])];
+  const grpName={P:'process',S:'sensor',R:'rack',B:'bias'};
+  const pts=r.pts.length?r.pts.map(p=>p.x):[r.dq*100];
+  pts.forEach(x=>{const u=uncAt(it,x/100);u.rows.forEach(w=>L.push(csvLine([it.name,x,w.r[1],grpName[w.r[3]],rnd(w.tv.raw),w.tv.basis,w.r[3]==='B'?'direct':it['u_'+w.r[0]+'_d'],rnd(w.tv.out),isFinite(w.sig)?rnd(w.sig):'',w.used?'yes':'no'])));});
+  dlText('wcap17308_instrument_uncertainty_terms.csv',L.join('\r\n')+'\r\n');
+};
+
+/* ---- persistence: autosave (localStorage) + case files (JSON) ---- */
+const LS_KEY='wcap17308-offnominal-v1';
+let noSave=false,lsOK=false,saveTimer=null;
+try{localStorage.setItem('__t','1');localStorage.removeItem('__t');lsOK=true;}catch(e){}
+const SKIP=new Set([...P_IDS,...M_IDS,...F_IDS,...U_IDS,'mref']);
+const fieldEls=()=>[...document.querySelectorAll('main input[id], main select[id]')].filter(el=>el.type!=='file'&&!el.readOnly&&!SKIP.has(el.id)&&!/_(sel|name)$/.test(el.id));
+function getState(){
+  PM.save();MM.save();FM.save();UM.save();
+  const fields={};fieldEls().forEach(el=>{fields[el.id]=el.value;});
+  return{app:'wcap17308-offnominal',version:1,saved:new Date().toISOString(),casename:$('casename').value,fields,
+    motors:MOT.map(m=>({id:m.id,tag:m.tag,Ss:m.Ss,Sn:m.Sn,P:m.P||0})),motSeq,mref:$('mref').value,
+    loads:lRows(),
+    pumps:{items:PM.items,cur:PM.cur},movs:{items:MM.items,cur:MM.cur},fans:{items:FM.items,cur:FM.cur},
+    checks:[...document.querySelectorAll('.cc')].map(x=>x.checked),pplot:{sel:PPS.sel,o:PPS.o},unc:{items:UM.items,cur:UM.cur}};
+}
+function setState(st){
+  if(!st||st.app!=='wcap17308-offnominal')throw new Error('not a case file for this tool');
+  $('casename').value=st.casename||'';
+  if(st.fields&&st.fields.t1!==undefined&&st.fields.tq1===undefined&&typeof st.fields.t1!=='object')st.fields.tq1=st.fields.t1;
+  Object.entries(st.fields||{}).forEach(([id,v])=>{const el=document.getElementById(id);if(el&&!el.readOnly&&el.type!=='file')el.value=v;});
+  if(Array.isArray(st.motors)&&st.motors.length){
+    MOT=st.motors.map(m=>({id:m.id,tag:m.tag,Ss:m.Ss===null?NaN:m.Ss,Sn:m.Sn===null?NaN:m.Sn,P:m.P>0?m.P:0}));
+    motSeq=Math.max(st.motSeq||0,...MOT.map(m=>m.id));
+  }
+  buildMot();
+  if(st.mref&&MOT.some(m=>String(m.id)===String(st.mref)))$('mref').value=st.mref;
+  if(st.pplot){PPS.sel=Array.isArray(st.pplot.sel)?st.pplot.sel:null;PPS.o=Object.assign({tmin:1,tmax:1,amin:1,amax:1,band:1,tests:1,fade:1,tlab:0},st.pplot.o||{});}
+  buildLoads(Array.isArray(st.loads)?st.loads:[]);
+  [[PM,st.pumps],[MM,st.movs],[FM,st.fans],[UM,st.unc]].forEach(([m,s])=>{
+    if(s&&Array.isArray(s.items)&&s.items.length){m.items=s.items;m.cur=Math.min(Math.max(0,s.cur|0),m.items.length-1);m.fill();m.load();}
+  });
+  document.querySelectorAll('.cc').forEach((x,i)=>{x.checked=!!(st.checks&&st.checks[i]);});
+  condSum();calc1();calc6();calc8();
+  if(window.PPREADY){renderPumpPlot();ptBuild();}
+}
+function persist(){
+  if(noSave||!lsOK)return;
+  try{localStorage.setItem(LS_KEY,JSON.stringify(getState()));$('savestat').textContent='Autosaved '+new Date().toLocaleTimeString()+' (this browser only)';}
+  catch(e){$('savestat').textContent='Autosave failed: '+e.message+'. Use Save case.';}
+}
+const schedSave=()=>{if(noSave)return;clearTimeout(saveTimer);saveTimer=setTimeout(persist,400);};
+$('f_save').onclick=()=>{
+  const st=getState(),p=n=>String(n).padStart(2,'0'),t=new Date();
+  const nm=($('casename').value||'case').replace(/[^\w.-]+/g,'_');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(st,null,2)],{type:'application/json'}));
+  a.download='wcap17308_'+nm+'_'+t.getFullYear()+p(t.getMonth()+1)+p(t.getDate())+'-'+p(t.getHours())+p(t.getMinutes())+'.json';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  $('savestat').textContent='Saved case file '+a.download;
+};
+$('f_load').onclick=()=>$('case_file').click();
+$('case_file').addEventListener('change',e=>{
+  const fl=e.target.files[0];if(!fl)return;
+  const rd=new FileReader();
+  rd.onload=()=>{
+    try{setState(JSON.parse(rd.result));persist();$('savestat').textContent='Loaded '+fl.name+(lsOK?' (autosave updated)':'');}
+    catch(err){$('savestat').textContent='Could not load file: '+err.message;}
+    e.target.value='';
+  };
+  rd.readAsText(fl);
+});
+$('f_reset').onclick=()=>{
+  if(!confirm('Clear all entries, including autosaved data in this browser? Save a case file first if you need it.'))return;
+  noSave=true;try{localStorage.removeItem(LS_KEY);}catch(e){}
+  location.reload();
+};
+if(lsOK){
+  try{
+    const raw=localStorage.getItem(LS_KEY);
+    if(raw){const st=JSON.parse(raw);setState(st);$('savestat').textContent='Restored autosaved entries from '+new Date(st.saved).toLocaleString()+' (this browser only).';}
+    else $('savestat').textContent='Autosave is on (stored in this browser only). Use Save case for a portable file.';
+  }catch(e){noSave=true;try{localStorage.removeItem(LS_KEY);}catch(x){}location.reload();}
+}else $('savestat').textContent='Autosave is not available in this browser context; use Save case / Load case.';
+['input','change','click'].forEach(ev=>document.addEventListener(ev,schedSave));
+</script>
+</body>
+</html>
